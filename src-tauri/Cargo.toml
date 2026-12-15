@@ -1,0 +1,96 @@
+[package]
+name = "mixcanvas"
+version = "1.9.5"
+description = "A focused, timeline-based DJ mix editor"
+authors = ["MixCanvas contributors"]
+edition = "2024"
+license = "AGPL-3.0-only"
+rust-version = "1.97.1"
+
+[lib]
+name = "mixcanvas_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# Le thread audio est la raison de ces réglages. Un échantillon traverse
+# plusieurs petites fonctions par image — biquads, suiveurs d'enveloppe,
+# recherche WSOLA — et les 16 unités de codegen par défaut empêchent l'inlining
+# entre elles. La compilation devient nettement plus longue; l'exécution en
+# temps réel est ce qui compte ici.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+# Les symboles de débogage ne servent qu'à lire une pile d'appels, ce qu'on ne
+# fait pas sur la machine d'un utilisateur — et ils pèsent lourd dans un
+# portable qu'on copie sur une clé.
+strip = "symbols"
+# `panic = "abort"` gagnerait encore un peu, et n'est **pas** pris : le rendu,
+# la séparation et l'analyse tournent sur un fil de travail, et l'attente de
+# leur résultat convertit une panique en message d'erreur. Sans déroulement de
+# pile, cette conversion disparaît et le programme entier meurt là où il
+# affichait « The bake was interrupted ».
+#
+# `target-cpu=native` est écarté pour la même raison de fond : il produirait un
+# binaire plus rapide sur cette machine et invalide ailleurs, ce qui est le
+# contraire d'un portable.
+
+# RTen exécute le modèle de beats. Sans optimisation, une piste de quelques
+# minutes peut demander des dizaines de minutes dans `desktop:dev`. Seule cette
+# petite chaîne est optimisée : Tauri, Rodio et les autres dépendances gardent
+# leurs artefacts debug ordinaires et ne rallongent pas la première compilation.
+[profile.dev.package.beat-this]
+opt-level = 3
+[profile.dev.package.rten]
+opt-level = 3
+[profile.dev.package.rten-base]
+opt-level = 3
+[profile.dev.package.rten-gemm]
+opt-level = 3
+[profile.dev.package.rten-model-file]
+opt-level = 3
+[profile.dev.package.rten-onnx]
+opt-level = 3
+[profile.dev.package.rten-shape-inference]
+opt-level = 3
+[profile.dev.package.rten-simd]
+opt-level = 3
+[profile.dev.package.rten-tensor]
+opt-level = 3
+[profile.dev.package.rten-vecmath]
+opt-level = 3
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[features]
+# Embarque la bibliothèque ONNX et le modèle **dans** l'exécutable, pour un
+# portable d'un seul fichier. Éteinte par défaut : les deux fichiers ne sont pas
+# versionnés — ils pèsent trente-cinq mégaoctets — et un dépôt fraîchement
+# cloné doit rester constructible sans eux.
+embed-resources = []
+
+[dependencies]
+# Rééchantillonneur sinc, pour amener un morceau à la fréquence sur laquelle le
+# modèle de séparation a été entraîné. Déjà dans l'arbre par `beat-this` : le
+# déclarer ici ne coûte ni téléchargement ni compilation, et évite d'écrire un
+# rééchantillonneur maison là où il en existe un bon.
+rubato = "3.0"
+# Rodio décode les sources MP3/WAV/FLAC et les stems PCM du programme.
+# Préécoutes, waveforms et mixage réutilisent ce même chemin.
+rodio = { version = "0.22.2", default-features = false, features = ["playback", "mp3", "wav", "flac"] }
+# Même Symphonia que Rodio, uniquement pour lire les tags WAV/FLAC sans
+# maintenir des parseurs de conteneurs supplémentaires.
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3", "wav", "pcm", "flac"] }
+rusqlite = { version = "0.40.1", default-features = false, features = ["bundled"] }
+base64 = "0.22"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0"
+# `devtools` embarque l'inspecteur de WebView2 dans une build de release.
+# Il ne s'ouvre que si on le demande au lancement — voir `--devtools` — donc il
+# ne coûte rien à qui ne le cherche pas, et il évite d'avoir à recompiler en
+# debug pour mesurer ce que fait le rendu sur une vraie machine.
+tauri = { version = "2.11.5", features = ["devtools"] }
+tauri-plugin-dialog = "2.7.2"
+rustfft = "6.4.1"
+beat-this = { version = "=1.0.0", default-features = false }
+ort = { version = "2.0.0-rc.12", default-features = false, features = ["std", "ndarray", "load-dynamic", "api-17", "api-18", "api-19", "api-20", "api-21", "api-22", "api-23", "api-24"] }
+mp3lame-encoder = "0.2.4"
