@@ -1,0 +1,28 @@
+name: Windows diagnostic
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.9.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: rustup show
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: pnpm tauri build --no-bundle --config src-tauri/tauri.diagnostic.conf.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-diagnostic
+          path: src-tauri/target/release/mixcanvas.exe
+          if-no-files-found: error
