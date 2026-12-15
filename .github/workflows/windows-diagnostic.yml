@@ -20,6 +20,8 @@ jobs:
       - run: pnpm build
       - run: rustup show
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+        env:
+          TAURI_CONFIG: '{"bundle":{"resources":["resources/models/*.onnx"]}}'
       - run: pnpm tauri build --no-bundle --config src-tauri/tauri.diagnostic.conf.json
       - uses: actions/upload-artifact@v4
         with:

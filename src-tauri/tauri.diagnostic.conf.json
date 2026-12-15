@@ -1,5 +1,10 @@
 {
   "build": {
     "beforeBuildCommand": ""
+  },
+  "bundle": {
+    "resources": [
+      "resources/models/*.onnx"
+    ]
   }
 }
