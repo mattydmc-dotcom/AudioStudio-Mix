@@ -1,0 +1,6552 @@
+:root{
+  color: #f4f5f7;
+  background: #090b10;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+*{
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root{
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body{
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 82% 14%, rgba(116, 89, 255, 0.14), transparent 34%),
+    radial-gradient(circle at 12% 88%, rgba(25, 215, 163, 0.08), transparent 32%),
+    #090b10;
+}
+
+button{
+  color: inherit;
+  font: inherit;
+}
+
+button:focus-visible{
+  outline: 2px solid #8f78ff;
+  outline-offset: 3px;
+}
+
+.app-shell{
+  width: min(1180px, calc(100% - 64px));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 28px 0 24px;
+}
+
+.transport{
+  display: flex;
+  align-items: center;
+}
+
+/* Every place that renders these overrides them. The default follows its
+   container rather than naming a colour: the panels are not all light, so any
+   fixed value would be unreadable on half of them — the retired purple was, and
+   so would a navy be. */
+.eyebrow{
+  margin: 0 0 10px;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+h1,
+h2,
+p{
+  margin-top: 0;
+}
+
+h1{
+  max-width: 660px;
+  margin-bottom: 14px;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 640;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.primary-button,
+.secondary-button,
+.bpm-value{
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.primary-button{
+  flex: 0 0 auto;
+  min-width: 164px;
+  padding: 13px 18px;
+  /* The app's primary treatment: night-blue with white text, which reads on a
+     light panel and on a dark one alike. */
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.primary-button:hover:not(:disabled),
+.secondary-button:hover:not(:disabled),
+.bpm-value:hover:not(:disabled){
+  transform: translateY(-1px);
+}
+
+button:disabled{
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.secondary-button{
+  padding: 12px 15px;
+  border: 1px solid #2a303d;
+  color: #b4b9c4;
+  background: #171b24;
+  font-size: 12px;
+}
+
+.library-panel{
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid #282c35;
+  border-top-color: #383e4a;
+  border-bottom-color: #161820;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #181b22 0%, #101217 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.07),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Un fichier venu du bureau survole la fenêtre : le panneau dit où il
+   atterrira. Le dépôt est accepté partout — un MP3 lâché ici ne peut aller
+   nulle part ailleurs, et exiger de viser juste n'ajouterait que des échecs —
+   mais il faut bien montrer la destination.
+
+   Chaque bord est nommé un par un : `.library-panel` pose `border-top-color`
+   et `border-bottom-color` après son `border`, si bien qu'un simple
+   `border-color` ici se faisait reprendre sur deux côtés sur quatre. */
+.library-panel.library-panel--drop{
+  border-color: #38bdf8;
+  border-top-color: #7dd3fc;
+  border-bottom-color: #0284c7;
+  box-shadow:
+    inset 0 0 0 1px rgba(56, 189, 248, 0.45),
+    0 0 22px rgba(56, 189, 248, 0.35),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.library-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #282c35;
+  background: linear-gradient(180deg, #1f232d 0%, #151821 100%);
+}
+
+.library-header .eyebrow{
+  margin-bottom: 4px;
+  color: #788192;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.library-title-row,
+.library-actions,
+.library-track-cell,
+.library-empty{
+  display: flex;
+  align-items: center;
+}
+
+.library-title-row{
+  gap: 9px;
+}
+
+.library-title-row h2{
+  margin: 0;
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9);
+}
+
+.track-count{
+  display: grid;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  place-items: center;
+  border: 1px solid #222630;
+  border-radius: 4px;
+  color: #a2abbc;
+  background: #0d0f13;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.library-actions{
+  gap: 9px;
+}
+
+/* A confirmation strip on the panel's dark body. It keeps the turquoise the
+   design already uses for tempo targets as its accent, but carries its text in
+   the panel's cream so a long sentence stays readable. */
+.library-message{
+  margin: 0;
+  padding: 10px 26px;
+  border-top: 1px solid rgba(76, 215, 174, 0.22);
+  border-bottom: 1px solid rgba(76, 215, 174, 0.22);
+  color: #f5f2eb;
+  background: rgba(76, 215, 174, 0.07);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+/* The Library panel body is dark, unlike the aluminium controls it holds, so
+   this block takes the panel's own cream-on-anthracite palette. */
+.library-empty{
+  justify-content: center;
+  gap: 14px;
+  min-height: 150px;
+  padding: 30px;
+  color: #a2abbc;
+}
+
+.library-empty-icon{
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #2a2f3a;
+  border-top-color: #3a4150;
+  border-radius: 6px;
+  color: #f5f2eb;
+  background: #0d0f13;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+  font-size: 19px;
+}
+
+.library-empty strong{
+  display: block;
+  margin-bottom: 4px;
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.library-empty p{
+  margin: 0;
+  color: #8b94a6;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+
+.library-table{
+  max-height: 370px;
+  overflow: auto;
+}
+
+.library-table-header,
+.library-row{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  column-gap: 18px;
+}
+
+.library-table-header{
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: 9px 20px;
+  border-bottom: 1px solid #242936;
+  color: #606673;
+  background: #11141b;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.library-row{
+  min-height: 66px;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(37, 42, 54, 0.72);
+  transition: background 140ms ease;
+}
+
+.library-row:last-child{
+  border-bottom: 0;
+}
+
+.library-row:hover{
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.library-row--active{
+  background: #cbd3e0;
+  box-shadow: none;
+}
+
+.library-row--in-use{
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(15, 36, 66, 0.09) 0px,
+      rgba(15, 36, 66, 0.09) 3px,
+      transparent 3px,
+      transparent 8px
+    ),
+    #e6eaef !important;
+  box-shadow: none;
+}
+
+.library-row--active.library-row--in-use{
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(15, 36, 66, 0.15) 0px,
+      rgba(15, 36, 66, 0.15) 3px,
+      transparent 3px,
+      transparent 8px
+    ),
+    #b9c3d4 !important;
+  box-shadow: none;
+}
+
+.library-row--missing{
+  opacity: 0.62;
+}
+
+.library-track-cell{
+  min-width: 0;
+  gap: 11px;
+}
+
+.timeline-drag-handle{
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px dashed rgba(76, 215, 174, 0.3);
+  border-radius: 8px;
+  color: #77cbb2;
+  background: rgba(38, 131, 104, 0.08);
+  cursor: grab;
+  font-size: 14px;
+  touch-action: none;
+  user-select: none;
+}
+
+.timeline-drag-handle:hover:not(:disabled){
+  border-style: solid;
+  background: rgba(38, 131, 104, 0.15);
+}
+
+.timeline-drag-handle:active:not(:disabled){
+  cursor: grabbing;
+}
+
+.library-track-cell > div{
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.library-track-cell strong,
+.library-track-cell > div > span{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-track-cell strong{
+  color: #d3d6dc;
+  font-size: 12px;
+  font-weight: 620;
+}
+
+.library-track-cell > div > span{
+  color: #626875;
+  font-size: 9px;
+}
+
+/* Le nom écoute le morceau. Il garde l'aspect d'un titre — c'en est un — et ne
+   se donne qu'au survol, par un soulignement. Le déguiser en bouton alourdirait
+   une liste dont chaque rangée en porte déjà trois.
+   Un soulignement plutôt qu'un changement de couleur : cette liste se dessine
+   sur deux fonds selon la disposition, clair dans l'application et sombre en
+   panneau seul, et une couleur juste sur l'un disparaît sur l'autre. */
+.library-track-name{
+  cursor: pointer;
+}
+
+.library-track-name:not([aria-disabled="true"]):hover,
+.library-track-name:not([aria-disabled="true"]):focus-visible{
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  outline: none;
+}
+
+.library-track-name[aria-disabled="true"]{
+  cursor: default;
+}
+
+.bpm-value{
+  min-width: 76px;
+  padding: 4px 7px;
+  border: 1px solid #222630;
+  border-radius: 4px;
+  color: #f5f2eb;
+  background: #0d0f13;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.bpm-value{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.bpm-value strong{
+  font-size: 11px;
+  font-weight: 800;
+  color: #f5f2eb;
+}
+
+.bpm-value span{
+  color: #788192;
+  font-size: 7px;
+}
+
+.bpm-value--uncertain{
+  border-color: #343a49;
+  color: #7b8495;
+  background: #151821;
+}
+
+/* Le tempo posé à la main, dans le bleu de l'application — celui de la pastille
+   du menu, des chiffres du résumé et de l'icône. C'est la seule couleur encore
+   libre sur cette rangée : l'ambre appartient au sidechain, le turquoise aux
+   voix, le rouge à la tête de lecture, et un vert n'appartenait à rien du tout.
+   Une valeur corrigée est un état du programme, pas d'une de ses fonctions;
+   elle porte donc la couleur du programme. */
+.bpm-value--manual{
+  border-color: #2b6c93;
+  color: #f5f2eb;
+  background: #10222e;
+}
+
+.bpm-value--manual span{
+  color: #7dd3fc;
+}
+
+.analysis-running{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow: inset 0 1px 0 var(--surface-highlight, #ffffff);
+  color: var(--surface-ink, #1e3a63);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* L'anneau qui tourne pendant l'analyse.
+ *
+ * Un arc de trois quarts plutôt qu'un seul quart : à neuf pixels, un quart de
+ * tour se lit comme un point qui vibre, pas comme un anneau qui tourne. Le
+ * bleu est celui de l'application, et le reste de l'anneau garde une trace
+ * visible pour que la forme se lise même à l'arrêt d'une image.
+ *
+ * L'anneau est **indéterminé**, et il le restera : `analyze_file` est un seul
+ * appel opaque dans la caisse `beat-this`, sans rappel de progression. Un
+ * anneau qui se remplirait sur une durée estimée serait une invention — il
+ * mentirait précisément quand l'analyse traîne, c'est-à-dire quand on le
+ * regarde. */
+.analysis-running > span{
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border: 1.5px solid rgba(30, 58, 99, 0.16);
+  border-top-color: #0284c7;
+  border-right-color: #0284c7;
+  border-bottom-color: #0284c7;
+  border-radius: 50%;
+  animation: analysis-spin 780ms linear infinite;
+}
+
+@keyframes analysis-spin{
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Le rendu est logiciel : une animation continue coûte du processeur à chaque
+   image. Celle-ci ne tourne que sur la rangée en cours d'analyse, et s'arrête
+   d'elle-même quand le mouvement est refusé par le système. */
+@media (prefers-reduced-motion: reduce){
+  .analysis-running > span{
+    animation-duration: 2.4s;
+  }
+}
+
+.beatgrid-editor{
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(155, 135, 255, 0.3);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(125, 101, 244, 0.08), transparent 40%),
+    rgba(15, 18, 25, 0.94);
+  box-shadow: 0 20px 64px rgba(0, 0, 0, 0.22);
+}
+
+.beatgrid-editor-header,
+.beatgrid-editor-footer,
+.beatgrid-header-actions,
+.bpm-edit-row,
+.first-beat-row{
+  display: flex;
+  align-items: center;
+}
+
+.beatgrid-editor-header{
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 26px;
+  border-bottom: 1px solid #292e3a;
+}
+
+.beatgrid-editor-header .eyebrow{
+  margin-bottom: 6px;
+}
+
+.beatgrid-editor-header h2{
+  max-width: 720px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.beatgrid-editor-header p:last-child{
+  max-width: 760px;
+  margin: 0;
+  overflow: hidden;
+  color: #686e7a;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.beatgrid-header-actions{
+  gap: 10px;
+}
+
+.manual-badge{
+  padding: 4px 7px;
+  border-radius: 999px;
+  color: #79cdb5;
+  background: rgba(38, 131, 104, 0.13);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.editor-close-button{
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #303645;
+  border-radius: 9px;
+  color: #8a909c;
+  background: #171b24;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* La marche à suivre : trois pas numérotés, entre l'écoute et les champs.
+   Un pas franchi s'éteint plutôt que de disparaître — une liste dont les
+   éléments s'enlèvent fait sauter ceux d'en dessous sous le curseur. */
+.beatgrid-recipe{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  /* Le rembourrage du bas n'est pas décoratif : sans lui le dernier pas
+     touchait le panneau clair au pixel près, et son coin arrondi disparaissait
+     dedans — la bande avait l'air coupée. */
+  padding: 18px 26px;
+  list-style: none;
+}
+
+.beatgrid-recipe li{
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid rgba(155, 135, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(125, 101, 244, 0.06);
+  transition: opacity 140ms ease, border-color 140ms ease;
+}
+
+.beatgrid-recipe li.is-done{
+  border-color: rgba(155, 135, 255, 0.12);
+  opacity: 0.5;
+}
+
+.beatgrid-recipe-step{
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(125, 101, 244, 0.22);
+  color: #e6e1ff;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.beatgrid-recipe strong{
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.beatgrid-recipe p{
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  opacity: 0.72;
+}
+
+.beatgrid-recipe-action{
+  padding: 6px 11px;
+  border: 1px solid #7c6ef0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(140, 120, 250, 0.28) 0%, rgba(94, 76, 200, 0.28) 100%);
+  color: #efecff;
+  cursor: pointer;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.beatgrid-recipe-action:hover:not(:disabled){
+  border-color: #a394ff;
+  background: linear-gradient(180deg, rgba(160, 142, 255, 0.4) 0%, rgba(110, 90, 220, 0.4) 100%);
+}
+
+.beatgrid-recipe-action.is-active{
+  border-color: #34d399;
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.28) 0%, rgba(16, 140, 100, 0.28) 100%);
+  color: #d8fff0;
+}
+
+.beatgrid-recipe-action:disabled{
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* D'où vient la valeur du champ, dit dans son étiquette : sans ça, deux
+   champs également remplissables se lisent comme deux méthodes au choix. */
+.beatgrid-field-origin{
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(125, 101, 244, 0.18);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.beatgrid-editor-body{
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 36px;
+  padding: 26px;
+}
+
+.beatgrid-field-group{
+  min-width: 0;
+}
+
+.beatgrid-field-group > label{
+  display: block;
+  margin-bottom: 9px;
+  color: #8d93a0;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.beatgrid-field-group > p{
+  margin: 9px 0 0;
+  color: #676d79;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.bpm-edit-row,
+.first-beat-row{
+  gap: 7px;
+}
+
+.bpm-edit-row input,
+.seconds-input input{
+  min-width: 0;
+  height: 38px;
+  border: 1px solid #333948;
+  border-radius: 9px;
+  color: #e0e2e7;
+  background: #11141b;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+}
+
+.bpm-edit-row input{
+  width: 112px;
+  padding: 0 10px;
+}
+
+.bpm-edit-row > button,
+.bpm-edit-row .tempo-assist > button,
+.first-beat-row > button,
+.text-button{
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #303645;
+  border-radius: 9px;
+  color: #a7acb7;
+  background: #171b24;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.bpm-edit-row > button:hover:not(:disabled),
+.first-beat-row > button:hover:not(:disabled),
+.text-button:hover:not(:disabled){
+  border-color: #484f61;
+  background: #1c212c;
+}
+
+/* Le mauve de l'ancienne palette tenait encore ici, hors d'atteinte d'un
+   balayage de classes mortes puisque celle-ci est bien employée. */
+.tap-tempo-button{
+  display: grid;
+  min-width: 68px;
+  height: 42px;
+  place-content: center;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tap-tempo-button span{
+  margin-top: 3px;
+  color: var(--surface-muted, #5a6879);
+  font-size: 7px;
+  font-weight: 500;
+}
+
+/* Les deux boutons sont un seul geste en deux temps. Le cadre et la flèche le
+   disent avant que l'utilisateur ait à le deviner. */
+.tempo-assist{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 8px;
+  /* Un aplat gris bleu pâle, de la même famille que les plaques du programme.
+     La trame diagonale essayée d'abord chargeait trop la zone : le bouton
+     rubis y suffit, et deux motifs qui se disputent l'œil n'en désignent
+     aucun. Le fond ne bouge pas quand le groupe s'arme — seuls le liseré, la
+     flèche et le bouton le font. */
+  background: var(--console-surface, #dce0e6);
+  transition: border-color 120ms ease;
+}
+
+
+.tempo-assist-arrow{
+  color: #8894a8;
+  font-size: 12px;
+  line-height: 1;
+  transition: color 120ms ease;
+}
+
+/* Le groupe ne change pas d'apparence après un tap : ni le cadre, ni la
+   flèche, ni le bouton. Le repère est la consigne dessous, qui change de
+   phrase. Une commande qui se repeint à chaque geste fatigue plus qu'elle
+   n'informe, et `Tap` porte déjà le rubis de l'interface.
+
+   Le sélecteur reste plus lourd que `.bpm-edit-row .tempo-assist > button`,
+   faute de quoi la règle générique de la rangée écraserait la mise en page. */
+.bpm-edit-row .tempo-assist > .snap-kicks-button{
+  display: grid;
+  place-content: center;
+  min-width: 96px;
+  line-height: 1;
+}
+
+.bpm-edit-row .tempo-assist > .snap-kicks-button:disabled{
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Des phrases, pas des étiquettes : la monospace du programme sert aux valeurs
+   et aux libellés courts. Le bleu marine est celui des autres paragraphes de
+   l'éditeur, sur le panneau `#dce0e6` de son corps — et non sur la coque
+   sombre qui l'entoure, que j'avais prise pour le fond. Le sélecteur nomme le
+   groupe pour passer devant `.beatgrid-field-group > p`. */
+.beatgrid-field-group > .snap-kicks-note,
+.beatgrid-field-group > .tempo-assist-hint{
+  margin: 7px 0 0;
+  max-width: 46ch;
+  color: var(--surface-ink, #2c3e55);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.tap-accuracy{
+  color: inherit;
+  font-weight: 900;
+}
+
+.tap-accuracy--good{
+  color: #16803b;
+}
+
+.seconds-input{
+  position: relative;
+  width: 128px;
+}
+
+.seconds-input input{
+  width: 100%;
+  padding: 0 50px 0 10px;
+}
+
+.seconds-input span{
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  color: #5f6572;
+  font-size: 8px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.capture-beat-button{
+  flex: 1;
+  border-color: rgba(76, 215, 174, 0.25) !important;
+  color: #94d5c2 !important;
+  background: rgba(38, 131, 104, 0.08) !important;
+}
+
+.beatgrid-editor-footer{
+  justify-content: space-between;
+  gap: 24px;
+  padding: 17px 26px;
+  border-top: 1px solid #292e3a;
+  background: rgba(11, 13, 18, 0.45);
+}
+
+.beatgrid-editor-footer > div{
+  display: flex;
+  gap: 7px;
+}
+
+.text-button{
+  height: 34px;
+  border-color: transparent;
+  color: #777d89;
+  background: transparent;
+}
+
+.timeline-panel{
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid #252a36;
+  border-radius: 18px;
+  background: rgba(15, 18, 25, 0.92);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.24);
+}
+
+.timeline-header,
+.timeline-controls,
+.project-bpm-control,
+.clip-heading{
+  display: flex;
+  align-items: center;
+}
+
+.timeline-header{
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 16px 18px;
+}
+
+.timeline-header .eyebrow{
+  margin-bottom: 6px;
+}
+
+.timeline-controls{
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.project-bpm-control{
+  gap: 8px;
+  height: 38px;
+  padding: 0 9px;
+  border: 1px solid #303645;
+  border-radius: 9px;
+  color: #747b88;
+  background: #11141b;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.timeline-scroll{
+  /*
+   * WebView2 can commit a native horizontal scroll on the compositor thread
+   * before the non-passive wheel handler turns that gesture into zoom. The
+   * React commit then recentres the playhead, exposing the native scroll for
+   * one frame. Hidden overflow keeps programmatic scrollLeft available while
+   * removing that competing native wheel-scroll path.
+   */
+  overflow-x: hidden;
+  overflow-y: hidden;
+  /* Le viewport de timeline a déjà une taille propre et rogne déjà son
+     contenu. Le confiner empêche un changement de scroll de propager son
+     invalidation de peinture jusqu'au document entier en rendu logiciel. */
+  contain: layout paint;
+  overflow-anchor: none;
+  border-top: 1px solid #252a36;
+  scrollbar-color: #3c4352 #11141b;
+  scrollbar-width: thin;
+}
+
+.timeline-content{
+  position: relative;
+  min-height: 202px;
+}
+
+.timeline-ruler{
+  position: relative;
+  height: 34px;
+  border-bottom: 1px solid #282e3a;
+  color: #646b78;
+  background: #11141b;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+}
+
+.timeline-tempo-curve{
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.timeline-tempo-curve path{
+  fill: none;
+  stroke: rgba(76, 215, 174, 0.78);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.timeline-tempo-curve circle{
+  fill: #4cd7ae;
+  stroke: #10231f;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.timeline-tempo-curve .timeline-tempo-drag-surface{
+  pointer-events: all;
+  fill: transparent;
+  stroke: transparent;
+  cursor: grab;
+}
+
+/* Le point et son étiquette sont peints **par-dessus** la surface de
+   préhension, et une forme SVG capte le pointeur par défaut : ils
+   l'interceptaient donc précisément là où l'on vise. La main n'apparaissait que
+   dans les interstices, et un appui sur le chiffre ne prenait pas.
+   Rendus transparents au pointeur, ils laissent passer — et toute la bande,
+   compteur compris, devient une prise. */
+/* La saisie du tempo, posée sur le nœud qu'elle règle. Au-dessus de la règle
+   plutôt que dedans : trente-quatre pixels de haut n'accueillent pas un champ,
+   et la faire déborder vaut mieux que la comprimer. */
+.tempo-edit-popover{
+  position: absolute;
+  z-index: 40;
+  top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  transform: translateX(-50%);
+  border: 1px solid #0284c7;
+  border-radius: 6px;
+  background: #0a192f;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  color: #e6f2fb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.tempo-edit-popover label{
+  max-width: 160px;
+  overflow: hidden;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  opacity: 0.7;
+}
+
+/* Ce que la saisie règle, et le moyen de revenir en arrière.
+   La note dit la vitesse native du morceau; le bouton la rend. Sans eux, rien
+   ne distingue « ce clip joue à tant » de « ce morceau fait tant » — et c'est
+   cette confusion qui faisait qu'un réglage de mix écrasait une analyse. */
+.tempo-edit-note{
+  color: #7dd3fc;
+  font-size: 8px;
+  opacity: 0.75;
+}
+
+.tempo-edit-restore{
+  padding: 3px 7px;
+  border: 1px solid #0284c7;
+  border-radius: 4px;
+  background: #0f2f4d;
+  color: #e6f2fb;
+  font-family: inherit;
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.tempo-edit-restore:hover{
+  border-color: #38bdf8;
+  background: #14405f;
+}
+
+.tempo-edit-popover input{
+  width: 72px;
+  padding: 3px 5px;
+  border: 1px solid #38bdf8;
+  border-radius: 4px;
+  background: #04101d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tempo-edit-popover span{
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  opacity: 0.55;
+}
+
+.timeline-tempo-curve circle,
+.timeline-tempo-curve .tempo-text-badge{
+  pointer-events: none;
+}
+
+.timeline-tempo-curve .timeline-tempo-drag-surface:active{
+  cursor: grabbing;
+}
+
+.timeline-tempo-curve text{
+  fill: var(--surface-ink, #0f2442);
+  stroke: none;
+  stroke-width: 0;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+}
+
+.measure-marker{
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  min-width: 24px;
+  padding: 8px 0 0 6px;
+  border-left: 1px solid #343b49;
+  /* Un trait, rien d'autre : aucun gestionnaire, aucun texte à sélectionner.
+     Il captait pourtant le pointeur, et comme il est posé **au-dessus** de la
+     surface de préhension du tempo et qu'il tient toute la hauteur de la règle
+     sur au moins vingt-quatre pixels, il rendait la main introuvable : elle
+     n'apparaissait que dans les interstices, et disparaissait sous le crayon —
+     le `crosshair` de la règle, hérité faute de curseur propre. Au zoom serré,
+     les marqueurs se recouvrent et couvraient la bande entière.
+     C'est le même remède que pour le point de tempo et son étiquette, plus
+     haut : ce qui ne répond pas au pointeur ne doit pas l'intercepter. */
+  pointer-events: none;
+}
+
+.timeline-tracks{
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+}
+
+.timeline-lane{
+  position: relative;
+  height: calc(100% / var(--timeline-lane-count));
+  overflow: hidden;
+  border-bottom: 1px solid rgba(132, 140, 156, 0.16);
+  background-color: #0d1016;
+  --grid-downbeat: rgba(155, 135, 255, 0.34);
+  --grid-beat: rgba(122, 130, 146, 0.11);
+  background-image: var(--timeline-grid);
+  /* La largeur d'une mesure est écrite par le composant en `background-size`,
+     qui est une propriété **ordinaire** : elle n'invalide que cet élément. Elle
+     passait avant par `--measure-width`, une propriété personnalisée posée sur
+     cette même voie — donc sur l'ancêtre de tous ses clips, de toutes ses
+     waveforms et de tous ses nœuds, dont le style calculé était refait en
+     entier à chaque cran de zoom. C'est exactement le défaut corrigé le 31
+     juillet à la racine de la timeline, retrouvé un étage plus bas. */
+  background-repeat: repeat-x;
+}
+
+/* La mesure en 4/4 : le premier temps marqué, les trois autres pâles.
+ *
+ * Une **seule** trame, dont la période est la mesure. Il y en avait deux
+ * auparavant — une par temps, une par mesure — et c'est ce qui donnait à la
+ * grille son air irrégulier. La largeur d'un temps est presque toujours
+ * fractionnaire (le zoom est exponentiel, et l'ajustement à la fenêtre divise
+ * une largeur par un nombre de temps), or le navigateur arrondit chaque
+ * répétition au pixel. Deux trames de périodes w et 4w arrondissent chacune
+ * pour son compte : la ligne de mesure tombait tantôt sur une ligne de temps,
+ * tantôt un pixel à côté — deux traits accolés ici, un trait épais là. La
+ * géométrie était juste, le rendu ne l'était pas.
+ *
+ * Les quatre traits sont donc placés en fractions **de la période elle-même**
+ * plutôt qu'en multiples d'une largeur de temps calculée à part : les deux
+ * valent le même nombre, mais seule la première façon garantit qu'ils tombent
+ * aux quarts exacts de ce qui est répété. */
+.timeline-lane{
+  /* Une seule tuile large d'une mesure, répétée par `background-size`, plutôt
+     qu'un dégradé répétitif dont la période dépendait d'une propriété
+     personnalisée. Les quarts restent des quarts **de la tuile** : la garantie
+     décrite ci-dessus tient, et la période ne coûte plus une invalidation de
+     toute la voie à chaque zoom. */
+  --timeline-grid:
+    linear-gradient(
+      90deg,
+      var(--grid-downbeat) 0,
+      var(--grid-downbeat) 1px,
+      transparent 1px,
+      transparent 25%,
+      var(--grid-beat) 25%,
+      var(--grid-beat) calc(25% + 1px),
+      transparent calc(25% + 1px),
+      transparent 50%,
+      var(--grid-beat) 50%,
+      var(--grid-beat) calc(50% + 1px),
+      transparent calc(50% + 1px),
+      transparent 75%,
+      var(--grid-beat) 75%,
+      var(--grid-beat) calc(75% + 1px),
+      transparent calc(75% + 1px),
+      transparent 100%
+    );
+}
+
+.timeline-lane:last-of-type{
+  border-bottom: 0;
+}
+
+.timeline-lane::before{
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(132, 140, 156, 0.13);
+  content: "";
+}
+
+.timeline-body{
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: 42px minmax(0, 1fr);
+  overflow: hidden;
+  border-top: 1px solid #252a36;
+}
+
+.timeline-lane--inaudible{
+  background-color: #0a0c11;
+}
+
+.timeline-lane--compressed{
+  background-image: none;
+}
+
+.timeline-lane--busy{
+  cursor: progress;
+}
+
+/* Ruby is what this interface uses for anything live — the playhead, the volume
+   nodes, the lit LEDs. An armed drop target belongs to that family, so it
+   borrows the same accent instead of the mint green left over from the previous
+   palette. The lane keeps its own background: the outline is what arms it, not a
+   tint that would fight the waveform underneath. */
+.timeline-lane--drop-target{
+  box-shadow:
+    inset 0 0 0 2px rgba(220, 38, 38, 0.78),
+    inset 0 0 34px rgba(220, 38, 38, 0.12);
+}
+
+.timeline-lane--drop-target::after{
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 10px;
+  padding: 3px 7px;
+  border: 1px solid rgba(220, 38, 38, 0.5);
+  border-radius: 999px;
+  color: #fca5a5;
+  background: rgba(20, 10, 12, 0.92);
+  content: "Drop here";
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The label that trails the cursor is an aluminium chip like the context
+   menus: while it hangs over nothing in particular it stays neutral. */
+.timeline-pointer-drag-ghost{
+  position: fixed;
+  z-index: 100;
+  padding: 6px 9px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 6px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 8px 20px rgba(15, 36, 66, 0.28);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Over a lane it lights up in the same ruby as the lane it is pointing at, so
+   the cursor and the target say the same thing. */
+.timeline-pointer-drag-ghost.is-over-timeline{
+  border-color: #7f1d1d;
+  border-top-color: #ef4444;
+  border-bottom-color: #7f1d1d;
+  color: #ffffff;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.32),
+    0 1.5px 0 #7f1d1d,
+    0 8px 20px rgba(120, 15, 15, 0.4);
+}
+
+.timeline-clip--insert-target{
+  outline: 3px solid #ef4444;
+  outline-offset: 2px;
+}
+
+.library-track-name{
+  touch-action: none;
+  user-select: none;
+}
+
+.bpm-value--free strong{ text-decoration: line-through; opacity: 0.65; }
+.bpm-value--free .bpm-edit-hint{ color: #e4b267; }
+.beatgrid-tempo-matching{ grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.beatgrid-tempo-matching button{
+  padding: 10px 14px;
+  border: 1px solid #689b8b;
+  border-radius: 5px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(var(--control-top, #ffffff), var(--control-bottom, #edf1f7));
+  font: 700 11px "Cascadia Code", Consolas, monospace;
+  cursor: pointer;
+}
+.beatgrid-tempo-matching button[aria-pressed="false"]{ border-color: #d5a654; }
+.beatgrid-tempo-matching p{ font-size: 12px; line-height: 1.5; opacity: 0.8; }
+
+.timeline-insert-dialog{
+  width: min(500px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-radius: 12px;
+  color: var(--surface-ink, #0f2442);
+  background: var(--control-bottom, #edf1f7);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
+  overflow: auto;
+}
+
+.timeline-insert-dialog::backdrop{
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.timeline-insert-dialog h2{ margin: 0 0 14px; font-size: 20px; }
+.timeline-insert-dialog p{ margin: 0 0 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.timeline-insert-options{ display: flex; gap: 12px; margin: 20px 0; }
+.timeline-insert-options button{ flex: 1; padding: 14px 10px; white-space: normal; }
+.timeline-insert-options strong,
+.timeline-insert-options span{ display: block; }
+.timeline-insert-options span{ margin-top: 8px; font-size: 11px; line-height: 1.4; }
+.timeline-insert-footer{ display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.timeline-insert-footer span{ font-size: 11px; }
+.timeline-insert-footer button{ padding: 8px 16px; }
+
+.timeline-empty{
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 28px;
+  display: grid;
+  gap: 6px;
+  color: #828996;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.timeline-empty strong{
+  color: #aab0bb;
+  font-size: 12px;
+}
+
+.timeline-empty span{
+  font-size: 9px;
+}
+
+.timeline-clip{
+  /* Height of the title strip. The waveform is laid out from it, so the two
+     stay in step instead of drifting apart as separate magic numbers. */
+  --clip-heading-height: 18px;
+  position: absolute;
+  z-index: 1;
+  height: calc(100% / var(--timeline-lane-count) - 14px);
+  overflow: hidden;
+  border: 1px solid #383b42;
+  border-radius: 6px;
+  color: #fdfbf7;
+  background: #212328;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.timeline-clip:active{
+  z-index: 3;
+  cursor: grabbing;
+  border-color: var(--accent-amber, #d97706);
+}
+
+/* Trim tool. The bracket cursors are served as files rather than data URIs
+   because the application's CSP allows images from 'self' only, and a cursor
+   counts as an image. The hotspot sits on the bracket's upright, so the edge
+   lands where the cursor says it will. `ew-resize` is the fallback if the file
+   is ever missing. */
+.timeline-clip--trim-start,
+.timeline-clip--trim-start:active{
+  cursor: url("/cursors/trim-start.svg") 9 12, ew-resize;
+}
+
+.timeline-clip--trim-end,
+.timeline-clip--trim-end:active{
+  cursor: url("/cursors/trim-end.svg") 15 12, ew-resize;
+}
+
+/* The armed edge lights up, so it is clear which end the drag will take before
+   the button goes down. */
+.timeline-clip--trim-start{
+  box-shadow:
+    inset 3px 0 0 #dc2626,
+    0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.timeline-clip--trim-end{
+  box-shadow:
+    inset -3px 0 0 #dc2626,
+    0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.timeline-clip--missing,
+.timeline-clip--invalid{
+  border-color: #ef4444;
+  background: #451a1a;
+}
+
+.timeline-clip--inaudible{
+  opacity: 0.38;
+}
+
+.clip-heading{
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+  padding: 0 9px;
+  border-bottom: 1px solid #2f3238;
+  background: #181a1f;
+}
+
+.clip-title{
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #fdfbf7;
+  font-size: 10px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clip-heading-actions{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.clip-heading button:hover:not(:disabled){
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* Le dessin ne couvre plus toute la largeur du clip : il est posé à l'endroit
+   de sa tranche visible, dont la position et la largeur sont écrites par le
+   composant. `left` et `width` viennent donc de lui; seuls le haut, le bas et
+   la hauteur restent ici. */
+.clip-waveform{
+  position: absolute;
+  top: var(--clip-heading-height, 18px);
+  bottom: 6px;
+  /* Le dessin part du bord du clip, et pas huit pixels plus loin : son axe des
+     abscisses **est** celui du clip, sans quoi le son et l'image cessent de
+     dire la même chose. L'air se prend en hauteur, où le temps ne passe pas. */
+  left: 0;
+  height: calc(100% - var(--clip-heading-height, 18px) - 6px);
+  opacity: 1;
+  overflow: visible;
+}
+
+.clip-waveform-peak{
+  fill: rgba(156, 139, 226, 0.25);
+  stroke: rgba(195, 184, 245, 0.76);
+  stroke-width: 0.65px;
+  vector-effect: non-scaling-stroke;
+}
+
+.clip-waveform-rms{
+  fill: rgba(126, 106, 206, 0.7);
+  vector-effect: non-scaling-stroke;
+}
+
+.clip-waveform-zero{
+  stroke: rgba(212, 205, 241, 0.16);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Ce rectangle remplace la waveform quand il n'y a rien à dessiner — un clip
+   entièrement hors champ. Il a servi d'instrument pendant la chasse au
+   scintillement du zoom : peint en rouge vif, il a répondu non, et le défaut
+   était ailleurs. */
+.clip-waveform--pending{
+  border-top: 1px solid rgba(145, 131, 214, 0.18);
+  border-bottom: 1px solid rgba(145, 131, 214, 0.18);
+  opacity: 0.45;
+}
+
+.clip-anchor{
+  position: absolute;
+  z-index: 2;
+  top: var(--clip-heading-height, 18px);
+  bottom: 0;
+  /* Le décalage est écrit ici par le composant : voir `.timeline-lane` pour
+     pourquoi il ne passe plus par une propriété personnalisée du clip. */
+  width: 2px;
+  background: #dc2626;
+  box-shadow: 0 0 6px rgba(220, 38, 38, 0.4);
+}
+
+@keyframes idle-wave{
+  0%,
+  100% {
+    transform: scaleY(0.72);
+    opacity: 0.68;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.transport{
+  gap: 10px;
+}
+
+/* Opaque, and dark enough to carry white text. It used to be a 30% wash of red
+   with dusty pink type: whatever it landed on showed through, and over a light
+   panel that left red on red. A message worth interrupting the user for has to
+   be readable wherever it appears. */
+.error-banner{
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 14px 44px 14px 16px;
+  border: 1px solid #a52020;
+  border-top-color: #d13a2c;
+  border-radius: 8px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #8f1d1d 0%, #7a1616 100%);
+  font-size: 12px;
+}
+
+.error-banner strong{
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.error-banner span{
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.error-banner button{
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  border: 0;
+  color: rgba(255, 255, 255, 0.7);
+  background: transparent;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.error-banner button:hover{
+  color: #ffffff;
+}
+
+@media (max-width: 850px) {
+  .app-shell{
+    width: min(100% - 32px, 720px);
+  }
+
+  .library-header{
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .timeline-header{
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .library-table-header,
+.library-row{
+    min-width: 900px;
+  }
+
+  .beatgrid-editor-body{
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+}
+
+@media (max-width: 520px) {
+  .app-shell{
+    width: min(100% - 24px, 480px);
+  }
+
+  .library-actions{
+    align-items: stretch;
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .timeline-controls{
+    align-items: stretch;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .library-actions button{
+    width: 100%;
+  }
+
+  .beatgrid-editor-header,
+.beatgrid-editor-footer,
+.first-beat-row{
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .beatgrid-editor-footer > div,
+.beatgrid-editor-footer .primary-button,
+.seconds-input{
+    width: 100%;
+  }
+
+  .beatgrid-editor-footer > div{
+    flex-direction: column;
+  }
+
+  .transport{
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .transport-button{
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+*::before,
+*::after{
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Poste de travail plein écran — la fenêtre elle-même ne défile jamais. */
+html,
+body,
+#root{
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.app-shell{
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  overflow: hidden;
+}
+
+/* The library takes only what it needs and the timeline gets the rest. 316px is
+   close to the floor: the header's title row — name, count, Add Folder, + MP3 —
+   measures 309px on its own, and squeezing it would start compressing the
+   buttons rather than the track names. Names already truncate with an ellipsis
+   and carry the full text as a tooltip, so the list itself narrows harmlessly;
+   the header is what sets the limit. */
+.workspace{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.main-workspace{
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeline-panel{
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.timeline-header{
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 14px;
+}
+
+/* Le décompte des pistes est passé sous la plaque : elle peut donc partir du
+   haut de la ligne, avec le reste de l'en-tête. */
+/* Le VU et son décompte forment un bloc un peu plus court que la plaque de
+   transport : centré, il partage son axe au lieu d'en épouser le haut. */
+.vu-meter-column{
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Cette plaque s'ancrait en haut parce que ses voisines le faisaient. Elles
+   sont maintenant centrées, et comme elle a exactement leur hauteur, le
+   centrage la met sur leur ligne sans qu'elle ait à s'y accrocher. */
+
+.vu-meter-summary{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8.5px;
+  color: #788192;
+  white-space: nowrap;
+}
+
+.vu-meter-summary strong{
+  color: #788192;
+  font-weight: 700;
+}
+
+/* Étirée sur la hauteur de la ligne et calée par le bas : c'est ce qui fait
+   coïncider le bas de la plaque de transport avec celui du VU-mètre. Centrées
+   chacune de leur côté, les deux plaques ne pouvaient pas s'aligner, le
+   VU-mètre portant son libellé au-dessus. */
+.timeline-identity{
+  display: flex;
+  min-width: 0;
+  align-self: stretch;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.timeline-identity > div{
+  min-width: 0;
+}
+
+.timeline-identity .eyebrow{
+  margin-bottom: 3px;
+  font-size: 8px;
+}
+
+.timeline-controls{
+  gap: 6px;
+}
+
+.bpm-column{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.project-bpm-control{
+  height: 36px;
+  width: 100%;
+}
+
+.help-btn{
+  width: 100%;
+  height: 16px;
+  padding: 0;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 4px;
+  color: var(--surface-ink, #0f2442);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 100ms ease;
+  user-select: none;
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.console-utility-row{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 3px;
+}
+
+.theme-toggle{
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--surface-muted, #526178);
+  background: transparent;
+  cursor: pointer;
+}
+
+.theme-toggle:hover{
+  color: var(--surface-ink, #0f2442);
+  border-color: var(--surface-edge, #b8c4d4);
+  background: var(--control-top, #ffffff);
+}
+
+/* Un rendu de plusieurs minutes sans retour visible passe pour un gel. La
+   fenêtre reprend le vocabulaire des autres modales : plaque sombre, filets
+   aluminium, typographie du programme. */
+.bounce-overlay{
+  position: fixed;
+  z-index: 1400;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 10, 14, 0.72);
+}
+
+.bounce-dialog{
+  width: min(380px, calc(100% - 48px));
+  padding: 22px 24px 20px;
+  border: 1px solid #282c35;
+  border-top-color: #383e4a;
+  border-radius: 12px;
+  background: #181b22;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.08);
+}
+
+.bounce-eyebrow{
+  margin: 0 0 6px;
+  color: #8b98a9;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.bounce-dialog h2{
+  margin: 0 0 16px;
+  color: #f5f2eb;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* La barre est encastrée, comme les autres creux du programme. */
+.bounce-track{
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #0c0e12;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.06);
+}
+
+.bounce-fill{
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ff8b7d 0%, #e5342a 50%, #b81c14 100%);
+  box-shadow: 0 0 8px rgba(224, 47, 36, 0.55);
+  transition: width 120ms linear;
+}
+
+.bounce-percent{
+  margin: 8px 0 0;
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.bounce-note{
+  margin: 12px 0 0;
+  color: #8b98a9;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* Le rendu hors ligne se tient à gauche du groupe BPM, à sa hauteur. Aluminium
+   comme les autres commandes du bandeau, avec un pictogramme dessiné dans le
+   même système que les marques de transport : le mix descend vers un support.
+   Ni rubis ni trame — une commande qu'on n'utilise qu'une fois le mix terminé
+   n'a pas à réclamer l'attention en permanence. */
+.bounce-btn{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  align-self: stretch;
+  width: 68px;
+  padding: 0 6px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 6px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 2px 4px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: background 60ms ease;
+}
+
+.bounce-btn .transport-glyph{
+  width: 15px;
+  height: 15px;
+  color: var(--surface-ink, #1e3a63);
+}
+
+.bounce-btn span{
+  color: var(--surface-muted, #5a6879);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.bounce-btn:hover:not(:disabled){
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-hover, #dbe3ee) 100%);
+}
+
+.bounce-btn:disabled{
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Deux boutons de largeur egale au-dessus de HELP, dans la meme colonne. */
+.project-file-row{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.help-btn:disabled{
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.help-btn:hover{
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-hover, #dbe3ee) 100%);
+  border-color: #0f2442;
+  color: var(--surface-ink, #0f2442);
+}
+
+.help-btn:active{
+  transform: translateY(1px);
+  background: var(--control-hover, #dbe3ee);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.timeline-scroll{
+  min-height: 0;
+  height: 100%;
+  border-top: 0;
+  overscroll-behavior: contain;
+}
+
+.timeline-content{
+  height: 100%;
+  min-width: 100%;
+  min-height: 330px;
+}
+
+/* Le placement est écrit en `transform` par le composant, dans le même rendu
+   que la largeur et les coordonnées de tous les enfants — il n'y a donc rien
+   ici.
+ *
+ * Il passait par deux propriétés personnalisées posées sur cet élément, qui
+ * est l'ancêtre de toute la timeline. **Changer une propriété personnalisée
+ * invalide le style calculé de tout le sous-arbre** : chaque clip, chaque
+ * waveform, chaque nœud, chaque marqueur était recalculé vingt fois par
+ * seconde. Mesuré sur la machine : trente-six pour cent du temps en recalcul
+ * de style, plus huit pour cent de mise en page que `left` et `margin-inline`
+ * entraînaient — quarante-quatre pour cent du total sur deux lignes.
+ *
+ * Le commentaire d'origine craignait qu'une transformation soit publiée avec
+ * la texture de l'image précédente, désaccordant le playhead et la grille
+ * pendant un zoom. Ce défaut existait bel et bien, mais il venait d'un
+ * mécanisme qui écrivait la transformation **hors** de React, en concurrence
+ * avec son rendu. Écrite dans le rendu, comme ici, elle est publiée dans le
+ * même commit que tout le reste : l'atomicité est la même qu'avec `left`,
+ * sans le layout ni l'invalidation. */
+
+.timeline-tracks{
+  height: calc(100% - 34px);
+  min-height: 296px;
+}
+
+.timeline-lane{
+  height: calc(100% / var(--timeline-lane-count));
+  min-height: 0;
+}
+
+.timeline-clip{
+  transform: none;
+}
+
+.library-panel{
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  flex-direction: column;
+}
+
+.library-header{
+  align-items: stretch;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+}
+
+.library-header .eyebrow{
+  margin-bottom: 4px;
+  font-size: 8px;
+}
+
+.library-title-row h2{
+  font-size: 16px;
+}
+
+.library-actions{
+  display: grid;
+  grid-template-columns: 1fr 0.78fr 0.78fr;
+  gap: 6px;
+  width: 100%;
+}
+
+.library-actions .primary-button,
+.library-actions .secondary-button{
+  min-width: 0;
+  padding: 9px 7px;
+  font-size: 9px;
+}
+
+.library-message{
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  font-size: 9px;
+}
+
+.library-empty{
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.library-table{
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #3c4352 #11141b;
+  scrollbar-width: thin;
+}
+
+.library-table-header{
+  display: none;
+}
+
+.library-row{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 92px;
+  padding: 10px 12px;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 8px;
+}
+
+.library-track-cell{
+  gap: 7px;
+}
+
+.library-track-cell strong{
+  font-size: 10px;
+}
+
+.library-track-cell > div > span{
+  font-size: 7px;
+}
+
+.bpm-value{
+  min-width: 68px;
+  padding: 5px 6px;
+}
+
+.beatgrid-overlay{
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  padding: 24px;
+  place-items: center;
+  background: rgba(5, 7, 11, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.beatgrid-overlay .beatgrid-editor{
+  width: min(900px, 100%);
+  max-height: calc(100vh - 48px);
+  margin: 0;
+  overflow-y: auto;
+}
+
+.error-banner{
+  position: fixed;
+  z-index: 80;
+  right: 20px;
+  bottom: 20px;
+  width: min(440px, calc(100% - 40px));
+  margin: 0;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 1050px) {
+  /* The library used to narrow to 320px here, which is now wider than its normal
+     width — it would have grown on the screens with least room. The base width
+     is already at the header's floor, so there is nothing left to give back on a
+     narrow window. */
+
+  .timeline-header{
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .timeline-controls{
+    width: 100%;
+  }
+
+}
+
+/* v0.0.16 — compact vintage transport, Volume Nodes and embedded Preview. */
+/* Centré, et cette fois c'est tenable.
+
+   L'alignement de l'en-tête a changé deux fois, parce qu'aucun des deux choix
+   ne pouvait marcher : les quatre ensembles mesuraient 64, 77, 64 et 82 px.
+   Calés par le haut, les plus courts laissaient un trou de dix-huit pixels en
+   dessous; centrés, chacun flottait à sa propre hauteur et aucun ne
+   rencontrait son voisin. Un écart pareil ne se rattrape pas par une règle
+   d'alignement — il se rattrape en rapprochant les hauteurs.
+
+   Elles font maintenant 78, 77, 82 et 82. Centrés, les hauts des quatre blocs
+   tiennent dans deux pixels et demi. */
+.timeline-identity{
+  display: flex;
+  align-self: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.analog-transport-group{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+/* CLEAR TIMELINE au-dessus de la seule paire qu'il concerne. */
+.transport-stack{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+/* L'en-tête prenait ses largeurs sur du vide : `.timeline-identity` avait
+   `flex: 1 1 0` et `min-width: 0`, donc elle se laissait écraser à 258 px là
+   où elle en demandait 480, et son contenu débordait par-dessous le VU-mètre.
+   Elle prend maintenant ce qu'il lui faut, et l'en-tête passe à la ligne quand
+   la fenêtre ne suffit plus — un retour à la ligne se lit, un chevauchement
+   ressemble à un défaut. */
+.timeline-header{
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.timeline-header .timeline-identity{
+  flex: 0 0 auto;
+}
+
+/* Centré. L'alignement par le bas datait de `CLEAR TIMELINE`, qui coiffait
+   PLAY/PAUSE et rendait cette colonne plus haute que les autres : il fallait
+   bien que les rails posent sur une même ligne. Ce bouton est parti au bas de
+   l'aide, la colonne a repris la hauteur des autres, et l'alignement lui a
+   survécu — la barre d'annulation, plus courte, restait accrochée en bas d'une
+   rangée que plus rien ne creusait. */
+.analog-transport-row{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Photorealistic Teenage Engineering Field Tactile Transport Keycaps */
+.analog-transport{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: #181b22;
+  border: 1px solid #282c35;
+  border-top-color: #383e4a;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.8),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* A moulded keycap, lit from above by a single source: bright along the top
+   edge, falling away down the face, sitting on its own extruded body with a
+   contact shadow beneath. Dimensions are fixed by the rail it sits in. */
+/* La hauteur met la plaque au gabarit de **la colonne** du VU-mètre, et non
+   du seul bloc de diodes : 68 px de touche, plus les 8 px de marge de la
+   plaque et ses deux pixels de bordure, font 78 — et la colonne VU, diodes et
+   ligne de résumé comprises, en fait 77.
+
+   Elle en faisait 54, donc 64 pour la plaque, ce qui répondait au bloc de
+   diodes seul. Les quatre ensembles de l'en-tête mesuraient alors 64, 77, 64
+   et 82 : dix-huit pixels d'écart, et chacun flottait à sa propre hauteur
+   puisque rien ne les calait sur une ligne commune. Ils font maintenant 78,
+   77, 82 et 82. */
+.analog-transport-button{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 58px;
+  height: 68px;
+  padding: 5px 8px 6px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--surface-ink, #2b3a4d);
+  background: linear-gradient(180deg, var(--control-top, #fdfefe) 0%, var(--control-top, #f4f6f9) 42%, var(--control-bottom, #e7ebf1) 88%, var(--control-bottom, #dde3ea) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    inset 0 -1px 0 rgba(var(--control-glint, 255, 255, 255), 0.5),
+    inset 1px 0 0 rgba(var(--control-glint, 255, 255, 255), 0.7),
+    inset -1px 0 0 rgba(0, 0, 0, 0.05),
+    0 0 0 1px #aab5c4,
+    0 2px 0 #97a3b3,
+    0 3px 0 #7f8a99,
+    0 5px 8px rgba(0, 0, 0, 0.45);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 50ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 50ms cubic-bezier(0.2, 0, 0, 1);
+  user-select: none;
+}
+
+/* The sheen of the moulding, sitting above everything printed on the cap. */
+.analog-transport-button::after{
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 15px;
+  opacity: var(--control-sheen-opacity, 1);
+  border-radius: 6px 6px 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.transport-glyph{
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 12px;
+  height: 12px;
+  color: var(--surface-ink, #2b3a4d);
+}
+
+.transport-button-label{
+  position: relative;
+  z-index: 1;
+  color: var(--surface-muted, #5a6879);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.analog-transport-button:hover:not(:disabled){
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-top, #f8fafc) 42%, var(--control-bottom, #ebeff4) 88%, var(--control-bottom, #e2e7ee) 100%);
+}
+
+/* Pressed: the cap travels down and its extruded body collapses with it. */
+.analog-transport-button:active:not(:disabled){
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.9),
+    inset 0 2px 3px rgba(0, 0, 0, 0.12),
+    0 0 0 1px #aab5c4,
+    0 0 0 #97a3b3,
+    0 0 0 #7f8a99,
+    0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.analog-transport-button:disabled{
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* Le crayon est un `div` et non un `button` : il ne peut pas porter `:disabled`,
+   mais il doit s'éteindre comme les autres touches quand rien n'est affiché à
+   dessiner. */
+.analog-transport-button.is-disabled{
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* A lit lamp still reads as lit on a control that cannot be pressed again —
+   PLAY disables itself while it is the thing that is playing. */
+.analog-transport-button.is-active:disabled{
+  opacity: 1;
+}
+
+/* Une touche, deux commandes : le play, et sous lui la bande de l'autoplay.
+
+   `AUTO` avait sa propre touche, sur la plaque qui portait aussi `MIX FX`.
+   Les deux sont parties pour rendre leur place à la baie des effets, et
+   l'autoplay est venu là où il a toujours appartenu : c'est une règle de
+   conduite du transport, pas un réglage de plus.
+
+   La coque est un `div`. Un bouton dans un bouton n'est pas du HTML valide, et
+   surtout le play se refuse pendant la lecture — s'il portait `disabled`, il
+   couperait le pointeur de la bande, qui deviendrait morte au moment précis où
+   elle sert. Le refus passe donc par `aria-disabled` et par la poignée. */
+.analog-play-stack{
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+}
+
+.analog-play-stack .analog-play{
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  padding: 5px 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.analog-play-stack .analog-play[aria-disabled="true"]{
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* Assez haute pour se cliquer sans viser, assez basse pour rester une bande et
+   non une seconde touche. */
+.analog-auto-strip{
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 15px;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, var(--control-top, #dfe5ee) 0%, var(--control-bottom, #cdd6e2) 100%);
+  color: var(--surface-muted, #5a6879);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+/* Engagée, la bande n'allume que sa diode.
+
+   Elle passait au vert, fond et texte. C'était doublement faux : la console
+   n'a pas de vert, et surtout ses touches ne changent pas de face quand elles
+   s'engagent — la diode est la seule chose qui bouge, et c'est écrit noir sur
+   blanc au-dessus de `.transport-led-socket`. Une bande qui change de couleur
+   criait plus fort que `COMP` ou `LIMIT` pour dire la même chose. */
+.analog-auto-strip.is-active{
+  color: #3f4e63;
+}
+
+/* La diode de la bande est pleine, sans logement : à sept pixels de haut, un
+   trou usiné ne se lirait plus, et il y a déjà celui du play juste au-dessus. */
+/* La diode de la bande est pleine, sans logement usiné : à quinze pixels de
+   haut il ne se lirait pas, et il y a déjà celui du play juste au-dessus. Sa
+   couleur allumée est celle de toutes les autres. */
+.analog-auto-led{
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #6b7280;
+}
+
+.analog-auto-strip.is-active .analog-auto-led{
+  background: radial-gradient(circle at 35% 30%, #fffaf7 0%, #ff5a45 45%, #dc2626 100%);
+  box-shadow: 0 0 5px rgba(255, 90, 69, 0.85);
+}
+
+/* A lamp seated in a machined hole: dark garnet at rest, with the bright rim of
+   the bore above it. Small on purpose — it is the only thing that has to change
+   to say the control is engaged, so nothing else does. */
+.transport-led-socket{
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1c0d0d;
+  box-shadow:
+    inset 0 0.5px 1px rgba(0, 0, 0, 0.9),
+    0 0.5px 0 rgba(var(--control-glint, 255, 255, 255), 0.85);
+}
+
+.transport-led{
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5e1717 0%, #2f0b0b 70%, #170303 100%);
+  transition:
+    background 60ms ease,
+    box-shadow 60ms ease;
+}
+
+/* Lit: a hot core, a halo, and the light it spills onto the cap around it. */
+.transport-led.is-active{
+  background: radial-gradient(circle at 35% 30%, #fffaf7 0%, #ff5a45 45%, #dc2626 100%);
+  box-shadow:
+    0 0 3px #ff6a5a,
+    0 0 7px rgba(255, 90, 70, 0.9),
+    0 0 13px rgba(220, 38, 38, 0.55);
+}
+
+.timeline-summary{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5px;
+}
+
+.timeline-summary span{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #cbd5e1;
+}
+
+.timeline-summary strong{
+  color: #38bdf8;
+  font-weight: 800;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Photorealistic Teenage Engineering Light Aluminum BPM Module Box */
+.project-bpm-control{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  height: auto;
+  align-self: stretch;
+  min-height: 44px;
+  padding: 4px 10px;
+  flex: 0 0 auto;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 6px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  align-items: center;
+  cursor: default;
+}
+
+.bpm-header-row{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.bpm-label-text{
+  color: var(--surface-ink, #0f2442);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+/* A readout rather than a field. As a number input it carried the browser's
+   spinner arrows, which both offered an edit the tempo map does not need and
+   pushed the value off centre by the width they reserved. */
+.bpm-value-display{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  height: 22px;
+  min-width: 68px;
+  padding: 1px 8px;
+  border: 1px solid #0f2442;
+  border-radius: 4px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.8);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.vu-overload{
+  position: absolute;
+  z-index: 4;
+  top: 2px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #8a6b55;
+  font: 700 6px/9px "Cascadia Code", Consolas, monospace;
+}
+.vu-overload i{
+  width: 6px;
+  height: 6px;
+  border: 1px solid #4d1d17;
+  border-radius: 50%;
+  background: #431c17;
+}
+.vu-overload.is-active{ color: #ff9c82; }
+.vu-overload.is-active i{
+  background: #ff3c27;
+  box-shadow: 0 0 8px #ff2c1a, inset 0 0 2px #ffd2c8;
+}
+
+.volume-automation-lines{
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.volume-automation-lines path{
+  fill: none;
+  stroke: var(--surface-ink, #0f2442);
+  stroke-width: 1.75px;
+  vector-effect: non-scaling-stroke;
+}
+/* Le crayon ne s'arme plus : c'est l'endroit du pointeur qui l'appelle.
+   Il n'y a donc plus de mode à annoncer sur toute la timeline — seul le clip
+   survolé porte le curseur, et il le porte pour la zone exacte où le geste
+   partirait. `:active` compris : une fois le trait commencé, le crayon reste
+   même si le pointeur remonte sur la barre du clip. */
+.timeline-clip--draw,
+.timeline-clip--draw:active{
+  cursor: url("/cursors/pencil.svg") 4 20, crosshair;
+}
+
+/* Le crayon est une touche coupée en deux : la forme à gauche, la période à
+   droite. Un `div` habillé en touche plutôt qu'un bouton, puisqu'un bouton ne
+   peut pas en contenir deux. Le trait qui les sépare dit qu'on peut cliquer de
+   part et d'autre. */
+.analog-draw{
+  cursor: default;
+}
+
+.draw-halves{
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+/* Deux surfaces distinctes, pas un bouton avec un trait dessus : chacune a son
+   creux et sa lumière propres, comme deux touches voisines. La forme prend les
+   deux tiers — c'est elle qu'on regarde et qu'on change le plus —, la période
+   le tiers restant. Découpé en parts égales, l'ensemble se lisait comme un
+   seul bouton portant deux marques. */
+.draw-half{
+  display: grid;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  place-items: center;
+  color: var(--surface-ink, #2b3a4d);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    inset 0 -1px 0 rgba(15, 36, 66, 0.1);
+  cursor: pointer;
+  transition: background 60ms ease;
+}
+
+.draw-half:first-child{
+  width: 30px;
+  border-radius: 4px 0 0 4px;
+}
+
+.draw-half--period{
+  width: 18px;
+  border-radius: 0 4px 4px 0;
+  /* Le sillon : une ombre puis une lumière, comme entre deux touches. */
+  box-shadow:
+    inset 1px 0 0 rgba(15, 36, 66, 0.28),
+    inset 2px 0 0 rgba(var(--control-glint, 255, 255, 255), 0.85),
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    inset 0 -1px 0 rgba(15, 36, 66, 0.1);
+  background: rgba(255, 255, 255, 0.32);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Une fraction vulgaire est dessinée à mi-hauteur du corps : au corps des
+   chiffres, elle ressortirait deux fois plus petite qu'eux. Réglée sur le
+   bouton lui-même, là où vit la taille des chiffres, pour que ce soit la même
+   règle qui tranche. */
+.draw-half--period.is-fraction{
+  font-size: 13px;
+}
+
+.draw-half:hover:not(:disabled){
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.draw-half:active:not(:disabled){
+  box-shadow: inset 0 1px 2px rgba(15, 36, 66, 0.22);
+}
+
+.draw-half:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.draw-half .transport-glyph{
+  width: 16px;
+  height: 16px;
+}
+
+/* Le VIEW s'allume dès qu'une ligne est affichée : la lampe dit qu'il y a
+   quelque chose à voir, le pictogramme dit quoi. */
+.analog-view .transport-glyph{
+  color: var(--surface-ink, #2b3a4d);
+}
+
+/* Le panoramique a sa propre ligne, sous celle du volume et dans une teinte
+   qui ne s'y confond pas : ambre contre bleu marine. Les deux se croisent
+   forcément — c'est la couleur qui les sépare, pas la place. Sans nœud, la
+   ligne traverse la piste en son centre, donc un panoramique neutre se voit. */
+.pan-automation-lines{
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pan-automation-lines path{
+  fill: none;
+  stroke: #c77f0a;
+  stroke-width: 1.4px;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Losange plutôt que disque : au croisement des deux lignes, la forme reste
+   lisible même à la taille d'un nœud. */
+.pan-node{
+  position: absolute;
+  z-index: 7;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 2px solid var(--surface-highlight, #ffffff);
+  background: #f5a524;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: move;
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: transform 40ms ease, background 40ms ease;
+}
+
+.pan-node:hover{
+  transform: translate(-50%, -50%) rotate(45deg) scale(1.2);
+  background: #ffb733;
+}
+
+.pan-node span{
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  display: none;
+  padding: 2px 6px;
+  border: 1px solid #0f2442;
+  border-radius: 4px;
+  color: var(--surface-ink, #0f2442);
+  background: var(--control-top, #ffffff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(-50%, 0) rotate(-45deg);
+}
+
+.pan-node:hover span{
+  display: block;
+}
+
+.volume-node{
+  position: absolute;
+  z-index: 8;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 2px solid var(--surface-highlight, #ffffff);
+  border-radius: 50%;
+  background: #dc2626;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: move;
+  transform: translate(-50%, -50%);
+  transition: transform 40ms ease, background 40ms ease;
+}
+.volume-node:hover{
+  transform: translate(-50%, -50%) scale(1.2);
+  background: #ef4444;
+}
+.volume-node span{
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  display: none;
+  padding: 2px 6px;
+  border: 1px solid #0f2442;
+  border-radius: 4px;
+  color: var(--surface-ink, #0f2442);
+  background: var(--control-top, #ffffff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.volume-node:hover span,
+.volume-node:active span{ display: block; }
+
+/* One appearance for every right-click menu, matching the anodised aluminium
+   panels of the transport and the meters. The two menus used to carry a
+   different leftover palette each: olive-brown here, dark CNC in the Library. */
+.timeline-context-menu,
+.library-context-menu{
+  position: fixed;
+  z-index: 1200;
+  min-width: 164px;
+  padding: 4px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 8px 20px rgba(15, 36, 66, 0.22);
+}
+
+.timeline-context-menu button,
+.library-context-menu button{
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--surface-ink, #0f2442);
+  background: transparent;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 60ms ease, color 60ms ease;
+}
+
+.timeline-context-menu button:hover:not(:disabled),
+.library-context-menu button:hover:not(:disabled){
+  color: #ffffff;
+  background: linear-gradient(180deg, #1e3a63 0%, #152c4e 100%);
+}
+
+/* An action that destroys work announces itself before it is clicked. */
+.timeline-context-menu button.is-destructive:hover:not(:disabled),
+.library-context-menu button.is-destructive:hover:not(:disabled){
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+}
+
+.timeline-context-menu button:disabled,
+.library-context-menu button:disabled{
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.mini-preview{
+  display: grid;
+  min-width: 0;
+  padding: 8px 12px;
+  align-items: center;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 10px;
+  border-bottom: 1px solid var(--surface-edge, #c8cee0);
+  background: var(--console-surface, #dce0e6);
+}
+
+.mini-preview--speed{
+  grid-template-columns: 28px auto minmax(0, 1fr) auto;
+}
+
+.mini-preview-toggle{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #061020;
+  border-top-color: #1f3a63;
+  border-bottom-color: #040914;
+  border-radius: 5px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.2),
+    0 1.5px 0 #050d1a,
+    0 2px 4px rgba(0, 0, 0, 0.2);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 40ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.mini-preview-toggle:hover:not(:disabled){
+  background: linear-gradient(180deg, #1a365d 0%, #0d1e38 100%);
+  transform: translateY(-0.5px);
+}
+
+.mini-preview-toggle:active:not(:disabled){
+  transform: translateY(1px);
+}
+
+.mini-preview-speed{
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--surface-shadow, #a0acbe);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-radius: 5px;
+  color: var(--surface-muted, #526178);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mini-preview-speed.is-active{
+  border-color: #9a6b16;
+  border-top-color: #f1cc69;
+  color: #fff8df;
+  background: linear-gradient(180deg, #b17b1a 0%, #74500f 100%);
+  box-shadow: 0 0 8px rgba(202, 145, 35, 0.28);
+}
+
+.mini-preview-main{
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.mini-preview-main strong{
+  overflow: hidden;
+  color: var(--surface-ink, #0f2442);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-preview-slider{
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  accent-color: var(--surface-ink, #0f2442);
+  cursor: pointer;
+}
+
+.mini-preview time{
+  color: var(--surface-ink, #1e3a63);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.beatgrid-editor > .mini-preview{ border-top: 1px solid #282c31; }
+
+.library-header{
+  gap: 8px;
+  padding-bottom: 10px;
+}
+.library-actions{ grid-template-columns: .8fr 1.15fr .72fr; }
+.library-actions button{ padding-inline: 5px; }
+
+@media (max-width: 1100px) {
+  .analog-transport-button{ min-width: 52px; padding-inline: 6px; }
+  /* La coque de PLAY porte sa marge à l'intérieur, sur le play seul : la bande
+     AUTO doit toucher les bords de la touche, sinon elle cesse d'en être le
+     bas et redevient un bouton posé dessus. */
+  .analog-play-stack{ padding-inline: 0; }
+  .analog-play-stack .analog-play{ padding-inline: 6px; }
+  .timeline-summary{ display: flex; }
+}
+
+/* Photorealistic Teenage Engineering x Braun CNC Hardware Library Module */
+.library-panel{
+  border: 1px solid #282c35;
+  border-top-color: #383e4a;
+  border-bottom-color: #161820;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #181b22 0%, #101217 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.07),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Cette règle est la dernière à parler de la marge de l'en-tête : c'est donc
+   ici qu'elle se règle, et nulle part ailleurs. Deux rangées de commandes n'ont
+   pas besoin de vingt-huit pixels de marge verticale, et les vingt de côté
+   dépassaient de douze ceux de la liste juste en dessous — l'en-tête et les
+   rangées s'alignent maintenant sur le même bord. */
+.library-header{
+  border-bottom: 1px solid #282c35;
+  background: linear-gradient(180deg, #1f232d 0%, #151821 100%);
+  padding: 10px 12px;
+}
+
+.library-title-row h2{
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9);
+}
+
+.track-count{
+  border: 1px solid #222630;
+  border-radius: 4px;
+  color: #a2abbc;
+  background: #0d0f13;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-weight: 800;
+}
+
+.library-header-controls{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.library-actions{
+  display: flex;
+  gap: 8px;
+}
+
+.library-actions .secondary-button{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 5px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 2px 4px rgba(0, 0, 0, 0.15);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 40ms cubic-bezier(0.2, 0, 0, 1);
+  user-select: none;
+}
+
+.library-actions .secondary-button:hover:not(:disabled){
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-hover, #dbe3ee) 100%);
+  border-color: #0f2442;
+  color: var(--surface-ink, #0f2442);
+}
+
+.library-actions .primary-button{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 1px solid #0f2442;
+  border-top-color: #234578;
+  border-bottom-color: #081426;
+  border-radius: 5px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.2),
+    0 1.5px 0 #081426,
+    0 3px 6px rgba(0, 0, 0, 0.3);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 40ms cubic-bezier(0.2, 0, 0, 1);
+  user-select: none;
+}
+
+.library-actions .primary-button:hover:not(:disabled){
+  background: linear-gradient(180deg, #1a365d 0%, #0d1e38 100%);
+}
+
+.library-actions .primary-button:active:not(:disabled),
+.library-actions .secondary-button:active:not(:disabled){
+  transform: translateY(1.5px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.library-sort{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid #232733;
+  border-radius: 6px;
+  background: #0d0f13;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.library-sort > span{
+  margin: 0 4px;
+  color: #6a7282;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.library-sort button{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid #343a49;
+  border-top-color: #4a5365;
+  border-bottom-color: #1a1d25;
+  border-radius: 4px;
+  color: #94a3b8;
+  background: linear-gradient(180deg, #252a37 0%, #171a23 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.1),
+    0 1.5px 0 #0c0e12;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 40ms ease;
+}
+
+.library-sort button:hover:not(:disabled){
+  background: linear-gradient(180deg, #303746 0%, #1f2430 100%);
+  color: #f1f5f9;
+}
+
+.library-sort button.is-selected{
+  border-color: var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe;
+  transform: translateY(0.5px);
+  font-weight: 850;
+}
+
+.library-sort button i{
+  color: #dc2626;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.library-table{
+  background: var(--console-surface, #dce0e6);
+  scrollbar-color: #a2abbc #dce0e6;
+}
+
+.library-row{
+  background: #e6eaef;
+  border-bottom: 1px solid var(--surface-edge, #c8cee0);
+  color: var(--surface-ink, #0f2442);
+  transition: background 40ms ease;
+}
+
+.library-row:hover{
+  background: #d4d9e2;
+}
+
+.library-row--active{
+  background: #b9c3d4 !important;
+  border-left: none;
+  box-shadow: none;
+}
+
+.timeline-content{
+  position: relative;
+}
+
+.timeline-ruler,
+.timeline-lane{
+  cursor: crosshair;
+}
+
+.timeline-playhead{
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #dc2626;
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.5);
+  pointer-events: none;
+}
+
+/* La tête vit au-dessus du viewport, pas dans la surface qui défile. Le signal
+   visuel reste donc exactement au centre pendant Play, sans translation du
+   grand sous-arbre de clips, de courbes et de waveforms. */
+.timeline-playhead--fixed{
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.timeline-playhead span{
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-top: 8px solid #dc2626;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  transform: translateX(-50%);
+}
+
+/* La colonne de bibliothèque n'a qu'une ressource, sa hauteur, et chaque pixel
+   qu'une rangée ne remplit pas est un morceau de moins à l'écran. Le contenu
+   d'une rangée mesure 24 px — la poignée, la seule chose plus haute que le
+   texte — plus ses 12 px de marge : 38 px suffisent donc, là où 54 en
+   réservaient dix-huit que rien n'occupait. Le chemin du fichier est masqué
+   dans cette disposition, et c'est lui qui justifiait la hauteur d'origine. */
+.library-row{
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 38px;
+  padding: 6px 8px;
+  column-gap: 6px;
+  row-gap: 0;
+}
+
+.library-track-cell{
+  gap: 6px;
+}
+
+.library-track-details{
+  display: block !important;
+  min-width: 0;
+}
+
+.library-track-title-line{
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.library-track-title-line strong{
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--surface-ink, #0f2442);
+  font-weight: 750;
+}
+
+.library-track-details > span{
+  display: none;
+}
+
+.library-row .timeline-drag-handle{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 5px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 2px 4px rgba(0, 0, 0, 0.08);
+  cursor: grab;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  user-select: none;
+  transition: all 40ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.library-row .timeline-drag-handle:hover:not(:disabled){
+  border-color: #0f2442;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.2),
+    0 1.5px 0 #040914,
+    0 3px 6px rgba(0, 0, 0, 0.25);
+  transform: translateY(-0.5px);
+}
+
+.library-row .timeline-drag-handle:active:not(:disabled){
+  cursor: grabbing;
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Le tempo et sa mention d'édition dans la même boîte : rien ne disait que ce
+   chiffre s'ouvrait, et une infobulle ne se lit qu'après avoir cherché. Empilés
+   plutôt que côte à côte, pour ne pas voler à un titre déjà tronqué la largeur
+   qui lui reste. */
+.library-row .bpm-value{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 4px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 2px 4px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transition: all 40ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* La marque du tempo posé à la main, dans la bibliothèque.
+ *
+ * `.bpm-value--manual` la donnait déjà, mais pour le fond sombre du panneau
+ * seul — et dans la rangée `.library-row .bpm-value` la surclasse, deux classes
+ * contre une. La teinte n'arrivait donc jamais jusqu'ici, et on cherchait cette
+ * indication sans la trouver.
+ *
+ * Reprise ici pour la plaque claire : le bord et un lavis suffisent à
+ * distinguer la rangée, et le chiffre garde son encre — le bleu doit se lire
+ * d'un coup d'œil sur la colonne, pas repeindre la valeur. */
+.library-row .bpm-value--manual{
+  border-color: #4a9fd0;
+  border-top-color: #dbeefc;
+  border-bottom-color: #0369a1;
+  background: linear-gradient(180deg, #f4fbff 0%, #d6ebfa 100%);
+}
+
+.library-row .bpm-value--manual .bpm-edit-hint{
+  /* 5,0:1 sur le lavis bleu, comme le gris l'est sur la plaque blanche. */
+  color: #2f6183;
+}
+
+/* Assez petit pour rester une mention et non une seconde valeur, assez espacé
+   pour tenir à cette taille. */
+.library-row .bpm-edit-hint{
+  /* 5,0:1 sur la face du bouton. Le gris d'origine tombait à 3,4:1, ce qui
+     passe pour un libellé de douze pixels et disparaît à six. */
+  color: #5f6a7c;
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.library-row .bpm-value:hover:not(:disabled){
+  border-color: #0f2442;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.2),
+    0 1.5px 0 #040914,
+    0 3px 6px rgba(0, 0, 0, 0.25);
+  transform: translateY(-0.5px);
+}
+
+.library-row .bpm-value:hover:not(:disabled) strong,
+.library-row .bpm-value:hover:not(:disabled) span{
+  color: #ffffff !important;
+}
+
+.library-row .bpm-value:active:not(:disabled){
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.library-row .bpm-value strong{
+  color: var(--surface-ink, #0f2442);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Première direction vintage : VU-mètre analogique du bus master. */
+.timeline-header{
+  display: flex;
+  align-items: center;
+}
+
+/* Aucun des trois blocs ne se laisse écraser sous sa largeur utile : chacun
+   porte des commandes d'une taille donnée, et les rétrécir ne les rend pas
+   plus petites, seulement tronquées. Quand la fenêtre ne suffit plus, c'est
+   l'en-tête qui passe à la ligne. */
+.timeline-header .timeline-controls{
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.timeline-header .timeline-controls{
+  justify-content: flex-end;
+}
+
+.stereo-vu-meter{
+  position: relative;
+  display: grid;
+  width: 226px;
+  height: 64px;
+  padding: 5px 6px 4px;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  border: 1px solid #715436;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, rgba(255, 226, 154, 0.04), transparent 28%, rgba(0, 0, 0, 0.22)),
+    linear-gradient(#4a3423, #261a13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 225, 164, 0.16),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.42),
+    0 5px 14px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 1180px) {
+  .stereo-vu-meter{
+    width: 196px;
+    height: 58px;
+  }
+
+  .timeline-header{
+    gap: 10px;
+  }
+}
+
+/* First Smart Filter milestone: one visible bipolar sub-lane per audio lane. */
+.timeline-content{
+  min-height: 454px;
+}
+
+.timeline-tracks{
+  min-height: 420px;
+}
+
+.timeline-lane-pair{
+  display: flex;
+  flex-direction: column;
+  height: calc(100% / var(--timeline-lane-count));
+}
+
+.timeline-lane{
+  position: relative;
+  flex: 1;
+  height: auto;
+}
+
+/* The lane pairs are laid out identically. The separator strip drawn by
+   ::before is an overlay and must never be compensated for by making a lane
+   taller: a percentage cannot track a fixed pixel band, so the three audio lanes
+   ended up different heights at every window size. */
+.timeline-filter-lane{
+  position: relative;
+  height: calc(100% * (43 / 150));
+  overflow: hidden;
+  border-bottom: 1px solid rgba(15, 36, 66, 0.12);
+  background:
+    /* Le premier temps de chaque mesure, et lui seul. La bande porte déjà un
+       dégradé vertical qui dit le sens du filtre — y ajouter les quatre traits
+       la chargerait pour rien. Un repère par mesure suffit à savoir où l'on
+       dessine, et il tombe exactement sur celui des voies au-dessus : même
+       période, même origine. */
+    linear-gradient(
+      90deg,
+      var(--filter-grid, rgba(15, 36, 66, 0.26)) 0,
+      var(--filter-grid, rgba(15, 36, 66, 0.26)) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(14, 120, 220, 0.16) 0%,
+      rgba(14, 120, 220, 0.03) 48%,
+      var(--filter-middle, rgba(255, 255, 255, 0.3)) 50%,
+      rgba(220, 38, 38, 0.03) 52%,
+      rgba(220, 38, 38, 0.16) 100%
+    );
+  /* La couleur à part, et non en fin de raccourci : là, elle formait une
+     troisième couche sans image, et les deux valeurs de `background-size`
+     étaient recyclées pour la remplir. Deux couches déclarées, deux valeurs. */
+  background-color: var(--filter-surface, #c4cbd4);
+  /* Le repère de mesure est une tuile répétée horizontalement; le dégradé
+     vertical couvre la bande entière. Leurs largeurs sont écrites par le
+     composant, pour la raison donnée sur `.timeline-lane`. */
+  background-repeat: repeat-x, no-repeat;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+/* The separator between two lane pairs belongs to the bottom edge of the audio
+   lane above, not to the top of the filter band below. Drawn inside the filter
+   band it clipped the very curves it sits over — a full high-pass sweep on B or
+   C ran straight into it. The bottom strip of an audio lane is empty: a clip
+   stops 14px short of it, and the volume line never reaches it. */
+.timeline-lane::after{
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 6px;
+  background:
+    linear-gradient(
+      180deg,
+      #3a4556 0px,
+      #3a4556 1px,
+      transparent 1px,
+      transparent 5px,
+      #3a4556 5px,
+      #3a4556 6px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(15, 36, 66, 0.25) 0px,
+      rgba(15, 36, 66, 0.25) 2px,
+      var(--console-surface, #dce0e6) 2px,
+      var(--console-surface, #dce0e6) 6px
+    );
+  content: "";
+  pointer-events: none;
+}
+
+/* The final track is the last lane: nothing follows it to be separated from. */
+.timeline-lane-pair:last-child .timeline-lane::after{
+  display: none;
+}
+
+/* The bypass line is the exact middle of the band, which is also where
+   `filterNodeY` puts a value of zero in TimelinePanel. */
+/* `Ctrl` tenu au-dessus de la bande : le pinceau à bulle laisse la place au
+   tracé libre, et le curseur le dit avant qu'on ait cliqué. Le même crayon que
+   celui de l'outil de formes, puisque c'est le même geste — dessiner ce qu'on
+   veut entendre. */
+.timeline-filter-lane.is-freehand{
+  cursor: url("/cursors/pencil.svg") 4 20, crosshair;
+}
+
+.timeline-filter-lane::after{
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--filter-zero, rgba(15, 36, 66, 0.35));
+  content: "";
+  pointer-events: none;
+}
+
+.filter-automation-lines{
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.volume-automation-lines{
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.filter-automation-lines .filter-automation-bubble{
+  stroke: var(--surface-ink, #0f2442);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.2));
+}
+
+.filter-automation-lines .filter-automation-bubble--high{
+  fill: rgba(26, 60, 140, 0.32);
+}
+
+.filter-automation-lines .filter-automation-bubble--low{
+  fill: rgba(220, 38, 38, 0.34);
+}
+
+.filter-node{
+  position: absolute;
+  z-index: 9;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 1.5px solid #0f2442;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition: transform 40ms ease, border-color 40ms ease;
+}
+
+.filter-node:hover{
+  transform: translate(-50%, -50%) scale(1.25);
+  border-color: #dc2626;
+}
+
+.filter-node:active{
+  cursor: grabbing;
+}
+
+.timeline-clip{
+  height: calc((100% / var(--timeline-lane-count)) * (2 / 3) - 14px);
+}
+
+@media (max-width: 1050px) {
+  .timeline-header{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "identity meter"
+      "controls controls";
+  }
+
+  .timeline-header .timeline-identity{
+    grid-area: identity;
+  }
+
+  .stereo-vu-meter{
+    grid-area: meter;
+  }
+
+  .timeline-header .timeline-controls{
+    width: 100%;
+    grid-area: controls;
+  }
+}
+
+/* Timeline: tactile console surface. */
+.timeline-panel{
+  display: flex;
+  flex-direction: column;
+  border-color: var(--surface-edge, #b8c4d4);
+  border-radius: 7px;
+  background: var(--console-surface, #dce0e6);
+  box-shadow: 0 13px 30px rgba(0, 0, 0, 0.15), inset 0 1px rgba(var(--control-glint, 255, 255, 255), 0.8);
+  overflow: hidden;
+}
+
+.timeline-header{
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--surface-edge, #c8cee0);
+  background: var(--console-surface, #dce0e6);
+}
+
+.timeline-summary{
+  color: var(--surface-ink, #1e3a63);
+}
+
+.timeline-body{
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-top: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: #677585 var(--console-surface, #dce0e6);
+}
+
+/* One scroll surface carries tracks, automation, playhead and the M/S rail.
+   A lane keeps enough height to edit; extra tracks extend the document. */
+.timeline-vertical-content{
+  position: relative;
+  height: max(100%, calc(34px + var(--timeline-lane-count) * 180px));
+}
+
+.timeline-scroll{
+  border-top: 0;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(15, 36, 66, 0.08) 0px,
+      rgba(15, 36, 66, 0.08) 3px,
+      transparent 3px,
+      transparent 8px
+    ),
+    var(--console-surface, #dce0e6);
+  scrollbar-color: #434d5c var(--console-surface, #dce0e6);
+}
+
+.timeline-ruler{
+  border-bottom: 1px solid #4d5766;
+  color: var(--surface-ink, #0f2442);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(15, 36, 66, 0.08) 0px,
+      rgba(15, 36, 66, 0.08) 3px,
+      transparent 3px,
+      transparent 8px
+    ),
+    var(--console-surface, #dce0e6);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+}
+
+.timeline-tempo-curve path{
+  stroke: var(--surface-ink, #0f2442);
+  stroke-width: 2px;
+}
+
+.timeline-tempo-curve circle{
+  fill: #dc2626;
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.timeline-tempo-curve .tempo-text-badge rect{
+  fill: var(--control-top, #ffffff);
+  stroke: var(--surface-ink, #0f2442);
+  stroke-width: 1px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+}
+
+.timeline-tempo-curve text{
+  fill: var(--surface-ink, #0f2442);
+  stroke: none;
+  stroke-width: 0;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.measure-marker{
+  border-left: 1px solid rgba(15, 36, 66, 0.25);
+}
+
+/* Même trame, deux encres : sur ce fond clair, seules les deux couleurs
+   changent. La trame elle-même n'est écrite qu'une fois. */
+.timeline-lane{
+  border-bottom-color: var(--surface-edge, #d0d7e3);
+  background-color: var(--lane-surface, #f4f7fa);
+  --grid-downbeat: var(--lane-downbeat, rgba(15, 36, 66, 0.32));
+  --grid-beat: var(--lane-beat, rgba(15, 36, 66, 0.07));
+}
+
+.timeline-lane::before{
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.timeline-lane--inaudible{
+  background-color: #485260;
+  opacity: 0.65;
+}
+
+.timeline-lane-controls{
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  width: 31px;
+  grid-template-rows: 34px repeat(var(--timeline-lane-count), minmax(0, 1fr));
+  background: transparent;
+  border-right: none;
+  pointer-events: none;
+}
+
+/* La cellule d'une paire de voies. Elle ne sert qu'à donner un repère de
+   position à ce qu'elle contient : le repère de filtre se cale sur sa bande,
+   la pile M/S sur la voie audio. */
+.timeline-lane-cell{
+  position: relative;
+}
+
+/* Les repères de la colonne fixe : `F` en face de la bande de filtre, `B` en
+   face de la ligne de tempo. Ni l'un ni l'autre n'est une commande — ils ne
+   font rien au clic et se contentent de répondre au survol, parce qu'une bande
+   sur laquelle on peut dessiner et une ligne dont les nœuds se déplacent ne le
+   disent pas d'elles-mêmes. Même dessin que `M` et `S`, dont ils partagent la
+   rangée et la grammaire. */
+.lane-filter-hint,
+.lane-tempo-hint{
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 50%;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  /* Exactement la police de `M` et `S`.
+     Le `ƒ` d'origine ressortait plus gros et décentré : il porte une hampe et
+     un jambage là où une capitale n'a ni l'un ni l'autre, et aucune taille ne
+     le recentre sans un calage propre à une police. `M` et `S` sont les
+     initiales de Mute et Solo; `F` pour Filter suit la même grammaire, et les
+     trois se centrent alors de la même façon, par construction. */
+  font: 800 8.5px/1 "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  cursor: help;
+  pointer-events: auto;
+}
+
+/* 14,3 % de la paire : la bande de filtre occupe 43 des 150 unités de hauteur,
+   soit son premier tiers moins des poussières, et son milieu tombe là. */
+.lane-filter-hint{
+  top: 14.3%;
+}
+
+/* La règle est la première rangée de la grille et fait exactement sa hauteur :
+   le milieu est ici le milieu, sans fraction à calculer. */
+.lane-tempo-hint{
+  top: 50%;
+}
+
+.lane-filter-hint:hover,
+.lane-filter-hint:focus-visible,
+.lane-tempo-hint:hover,
+.lane-tempo-hint:focus-visible{
+  border-color: #0f2442;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  outline: none;
+}
+
+/* Le rappel, ouvert au survol. Il sort de la colonne par la droite, sur la
+   bande à laquelle il se rapporte : lu là, on voit en même temps ce dont il
+   parle.
+   Il s'ouvre **vers le bas** depuis le haut du repère, et non centré sur lui :
+   centré, celui de la première voie remontait de soixante-six pixels et passait
+   au-dessus du corps de la timeline, que `overflow: hidden` rogne. Vers le bas,
+   les trois tiennent — la troisième s'arrête à sept pixels du fond, mesuré. */
+.lane-hint-tip{
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: calc(100% + 10px);
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  max-width: 260px;
+  padding: 9px 11px;
+  border: 1px solid #2d3340;
+  border-top-color: #454d60;
+  border-radius: 7px;
+  background: #181b22;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  color: #cbd5e1;
+  font: 400 10.5px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  opacity: 0;
+  visibility: hidden;
+  /* Il survole ce qui est en dessous : sans cela il volerait le clic destiné à
+     la timeline dès qu'il est ouvert. */
+  pointer-events: none;
+  transition:
+    opacity 90ms ease,
+    visibility 0s linear 90ms;
+}
+
+/* L'ancre d'une touche du rail.
+   La touche elle-même rogne ce qui dépasse — c'est ce qui tient sa brillance —,
+   donc le rappel ne peut pas vivre dedans : il y était entièrement invisible.
+   Cette ancre lui donne un repère de position sans rien rogner, et ne change
+   rien à la mise en page puisqu'elle épouse la touche. */
+.transport-hint{
+  position: relative;
+  display: flex;
+}
+
+/* Sous la touche, et centré sur elle : le rail est horizontal, et ouvrir par le
+   côté ferait sortir le rappel de la fenêtre pour la dernière touche. */
+.transport-hint > .lane-hint-tip{
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Un délai bien plus long qu'ailleurs.
+   `VIEW` et `DRAW` sont sous la main pendant toute une séance, et leur rail est
+   traversé cent fois pour atteindre PLAY. Un tiers de seconde y ferait clignoter
+   une plaque en permanence; à neuf dixièmes, elle ne se montre qu'à qui s'arrête
+   pour la lire. */
+.transport-hint:hover > .lane-hint-tip,
+.transport-hint:focus-within > .lane-hint-tip{
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 120ms ease 900ms,
+    visibility 0s linear 900ms;
+}
+
+/* Chaque rappel s'ouvre vers l'espace libre de sa voie.
+   Le `F` est haut dans la paire — la bande de filtre en occupe le premier
+   tiers — et s'ouvre donc vers le bas. `M` et `S` sont au centre de la voie
+   audio, et vers le bas ceux de la dernière piste sortaient du corps de la
+   timeline, que `overflow: hidden` rogne : ils s'ouvrent vers le haut. */
+.timeline-lane-controls-row button > .lane-hint-tip{
+  top: auto;
+  bottom: 0;
+}
+
+/* Il s'ouvre après un tiers de seconde, et se ferme aussitôt.
+   Sans ce délai, `M` et `S` — qu'on presse cent fois par séance — feraient
+   surgir un panneau à chaque passage de souris. Là, il ne se montre qu'à celui
+   qui s'arrête pour chercher. */
+:is(.lane-filter-hint, .lane-tempo-hint, .timeline-lane-controls-row button):hover > .lane-hint-tip,
+:is(.lane-filter-hint, .lane-tempo-hint, .timeline-lane-controls-row button):focus-visible > .lane-hint-tip{
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 120ms ease 320ms,
+    visibility 0s linear 320ms;
+}
+
+.lane-hint-tip strong{
+  margin-bottom: 2px;
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lane-hint-tip kbd{
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f2442);
+  font: 700 9px/1.4 "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+}
+
+.timeline-lane-controls-row{
+  position: relative;
+  top: 66.666%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.timeline-lane-letter{
+  color: var(--surface-muted, #526178);
+  font: 800 9px/1 "Cascadia Code", Consolas, monospace;
+}
+
+/* Which track the keyboard is pointed at. A tick beside the M/S stalk rather
+   than a wash over the lane: it has to be readable at a glance without
+   competing with the waveform the user is actually looking at. */
+.timeline-lane-controls-row::before{
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  width: 2px;
+  height: 30px;
+  border-radius: 1px;
+  background: #dc2626;
+  box-shadow: 0 0 5px rgba(220, 38, 38, 0.7);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 60ms ease;
+}
+
+.timeline-lane-controls-row.is-selected::before{
+  opacity: 1;
+}
+
+.timeline-lane-controls-row button{
+  position: relative;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 50%;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  font: 800 8.5px/1 "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  pointer-events: auto;
+  transition: all 40ms ease;
+}
+
+/* Le survol allume les trois de la même façon : plaque sombre, lettre claire.
+   `M` et `S` n'en avaient aucun — seul le `F` répondait, ce qui les faisait
+   passer pour des objets de natures différentes alors qu'ils forment une
+   colonne. */
+.timeline-lane-controls-row button:hover:not(:disabled),
+.timeline-lane-controls-row button:focus-visible{
+  border-color: #0f2442;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  outline: none;
+}
+
+/* Une piste déjà coupée ou solo garde sa couleur : elle dit un état, pas une
+   invitation. Le survol s'y contente d'un éclat, sans effacer ce qu'elle
+   annonce. */
+.timeline-lane-controls-row button.is-active:hover:not(:disabled){
+  filter: brightness(1.18);
+}
+
+.timeline-lane-controls-row .lane-mute-button.is-active{
+  border-color: #dc2626;
+  color: #ffffff;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.5);
+}
+
+.timeline-lane-controls-row .lane-solo-button.is-active{
+  border-color: #0f2442;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  box-shadow: 0 0 8px rgba(15, 36, 66, 0.5);
+}
+
+/* The body is half transparent so the beat and bar lines of the track carry on
+   through the waveform, which is what a beatmatch is read against. There is
+   deliberately no `backdrop-filter` here. The background was already letting
+   light through at 48%, but a 10 px blur smeared everything behind it: the grid
+   arrived as a wash rather than as lines, so the clip read as opaque whatever
+   its alpha said. Losing the blur also spares a compositing pass per clip on
+   every frame of playback. */
+.timeline-clip{
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  border-bottom-color: rgba(160, 172, 190, 0.4);
+  border-radius: 6px;
+  color: var(--surface-ink, #0f2442);
+  background: var(--clip-surface, linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(241, 245, 249, 0.5) 100%));
+  box-shadow:
+    inset 0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.7),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* The title strip stays solid. It used to rely on the blur behind it to look
+   that way; with the body now genuinely see-through it needs a background of its
+   own, or a bar line would run straight through the track name. Aluminium, like
+   every other small plate on this console. */
+.clip-heading{
+  height: var(--clip-heading-height, 18px);
+  padding: 0 6px;
+  gap: 6px;
+  border-bottom: 1px solid rgba(15, 36, 66, 0.12);
+  background: linear-gradient(180deg, var(--control-top, #f2f5f9) 0%, var(--control-bottom, #e3e8ef) 100%);
+}
+
+.clip-heading strong{
+  color: var(--surface-ink, #0f2442);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.clip-heading span{
+  color: var(--surface-ink, #1e3a63);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.clip-heading button{
+  color: var(--surface-muted, #64748b);
+  border-radius: 4px;
+}
+
+.clip-heading button:hover:not(:disabled){
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+.clip-waveform-peak{
+  fill: var(--waveform-peak, rgba(0, 0, 0, 0.18));
+  stroke: var(--waveform-ink, #000000);
+  stroke-width: 1px;
+}
+
+.clip-waveform-rms{
+  fill: var(--waveform-ink, #000000);
+}
+
+.clip-waveform-zero{
+  stroke: var(--waveform-zero, rgba(0, 0, 0, 0.4));
+}
+
+.clip-waveform{
+  background: transparent;
+  box-shadow: none;
+}
+
+/* La boîte du bounce est une **grande touche**.
+
+   Je l'ai éclaircie deux fois par paliers, à l'intérieur de la famille sombre
+   du programme, et deux fois c'était encore trop sombre. Or la surface claire
+   existe déjà et elle est partout : les touches du transport, `BOUNCE MIX`,
+   les commandes des clips. Aluminium, texte bleu profond. Une boîte qu'on lit
+   et qu'on remplit en dix secondes appartient à cette famille-là, pas à celle
+   du fond sur lequel on travaille des heures. */
+.bounce-options{
+  width: min(520px, 92vw);
+  border: 1px solid var(--surface-edge, #aab5c4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #97a3b3);
+  background: linear-gradient(180deg, var(--control-top, #fbfcfe) 0%, var(--control-bottom, #eaeef4) 100%);
+  color: var(--surface-ink, #0f2442);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 24px 64px rgba(0, 0, 0, 0.55);
+  text-align: left;
+}
+
+.bounce-options h2{
+  color: var(--surface-ink, #0f2442);
+}
+
+.bounce-options .bounce-eyebrow,
+.bounce-options .bounce-note{
+  color: var(--surface-muted, #5a6879);
+}
+
+/* Les deux formats, côte à côte. Une carte qu'on choisit plutôt qu'une liste
+   déroulante : ce qui distingue les deux tient en une ligne, et une liste la
+   cacherait jusqu'à l'ouverture. */
+.bounce-formats{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bounce-format{
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--surface-edge, #c3ccd9);
+  border-radius: 9px;
+  background: var(--control-top, #ffffff);
+  cursor: pointer;
+}
+
+.bounce-format.is-picked{
+  border-color: #0284c7;
+  background: var(--control-selected, #e6f1fc);
+}
+
+.bounce-format input,
+.bounce-toggle input{
+  accent-color: #0284c7;
+}
+
+.bounce-format input{ margin-top: 2px; }
+
+.bounce-format span{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bounce-format strong{
+  color: var(--surface-ink, #0f2442);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+.bounce-format em{
+  color: var(--surface-muted, #5a6879);
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.bounce-toggle{
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  cursor: pointer;
+}
+
+.bounce-toggle input{ margin-top: 3px; }
+
+.bounce-toggle > span{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bounce-toggle strong{
+  color: var(--surface-ink, #0f2442);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.bounce-toggle em{
+  color: var(--surface-muted, #5a6879);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.45;
+}
+
+.bounce-fields{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-top: 14px;
+  padding-left: 26px;
+}
+
+/* Éteinte plutôt que cachée : on veut voir ce que la case armerait. */
+.bounce-fields.is-off{
+  opacity: 0.45;
+}
+
+.bounce-fields > label{
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.bounce-fields > label:not(.bounce-toggle) > span{
+  grid-column: 1 / -1;
+  color: var(--surface-muted, #5a6879);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Le sélecteur est long, et sa longueur **est** le correctif.
+
+   La règle juste au-dessus vaut 0,1,1 en spécificité et arrive après : son
+   `display: grid` écrasait un simple `.bounce-toggle--inline`, la case tombait
+   en première colonne et le libellé était poussé tout à droite par le `auto`
+   de la seconde. Deux fois que je recalais la mise en page sans regarder
+   laquelle des deux règles gagnait. */
+.bounce-fields > label.bounce-toggle--inline{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  grid-column: 1 / -1;
+}
+
+.bounce-fields > label.bounce-toggle--inline > span{
+  display: block;
+  color: var(--surface-ink, #0f2442);
+  font-size: 12px;
+}
+
+.bounce-fields input[type="number"]{
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--surface-edge, #aab5c4);
+  border-radius: 9px;
+  background: var(--control-top, #ffffff);
+  color: var(--surface-ink, #0f2442);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+}
+
+.bounce-fields input[type="number"]:focus{
+  border-color: #0284c7;
+  outline: none;
+}
+
+.bounce-fields em{
+  color: var(--surface-muted, #5a6879);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.bounce-options .bounce-gain{
+  margin-top: 16px;
+  color: #0b5ea9;
+}
+
+.bounce-options .bounce-gain strong{
+  color: var(--surface-ink, #0f2442);
+}
+
+.bounce-actions{
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.bounce-btn--wide{
+  width: auto;
+  height: auto;
+  flex-direction: row;
+  padding: 9px 16px;
+}
+
+/* Sur une plaque claire, l'aluminium des autres touches ne ressortirait plus.
+   Celle-ci prend le bleu profond des libellés, en aplat. */
+.bounce-btn--go{
+  border-color: #0b1f3a;
+  border-top-color: #3c5a8a;
+  background: linear-gradient(180deg, #24406b 0%, #0f2442 100%);
+}
+
+.bounce-btn--go:hover:not(:disabled){
+  background: linear-gradient(180deg, #2b4a7c 0%, #142c50 100%);
+}
+
+.bounce-btn--go span{
+  color: #ffffff;
+}
+
+/* Beatgrid editor treatment */
+.beatgrid-overlay{
+  background: rgba(10, 14, 20, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.beatgrid-editor{
+  border: 1px solid #282c35;
+  border-top-color: #383e4a;
+  border-radius: 12px;
+  background: #181b22;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.08);
+}
+
+.beatgrid-editor-header{
+  padding: 16px 20px;
+  border-bottom: 1px solid #282c35;
+  background: #181b22;
+}
+
+.beatgrid-editor-header .eyebrow{
+  color: #ea580c;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.beatgrid-editor-header h2{
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.beatgrid-editor-header p:last-child{
+  color: #8a929e;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+}
+
+.manual-badge{
+  padding: 3px 8px;
+  border: 1px solid #dc2626;
+  border-radius: 4px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.editor-close-button{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 5px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 2px 4px rgba(0, 0, 0, 0.2);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 40ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.editor-close-button:hover:not(:disabled){
+  border-color: #dc2626;
+  color: #ffffff;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  box-shadow: 0 1.5px 0 #7f1d1d, 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.beatgrid-editor > .mini-preview{
+  margin: 0;
+  border-top: 1px solid var(--surface-edge, #c8cee0);
+  border-bottom: 1px solid var(--surface-edge, #c8cee0);
+  border-radius: 0;
+  background: var(--console-surface, #dce0e6);
+}
+
+.beatgrid-editor .mini-preview-main strong{
+  color: var(--surface-ink, #0f2442);
+}
+
+.beatgrid-editor .mini-preview time{
+  color: var(--surface-ink, #1e3a63);
+}
+
+.beatgrid-editor .mini-preview-toggle{
+  border: 1px solid #061020;
+  border-top-color: #1f3a63;
+  border-bottom-color: #040914;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+}
+
+.beatgrid-editor-body{
+  padding: 20px;
+  gap: 20px;
+  background: var(--console-surface, #dce0e6);
+}
+
+.beatgrid-field-group > label{
+  color: var(--surface-ink, #0f2442);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.beatgrid-field-group > p{
+  color: var(--surface-ink, #2c3e55);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.bpm-edit-row input,
+.seconds-input input{
+  padding: 5px 8px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 5px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.bpm-edit-row > button,
+.bpm-edit-row .tempo-assist > button,
+.first-beat-row > button,
+.beatgrid-editor .text-button{
+  padding: 5px 10px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  border-radius: 5px;
+  color: var(--surface-ink, #0f2442);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1.5px 0 #a0acbe,
+    0 2px 4px rgba(0, 0, 0, 0.08);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-shadow: none;
+  cursor: pointer;
+  transition: all 40ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.bpm-edit-row > button:hover:not(:disabled),
+.first-beat-row > button:hover:not(:disabled),
+.beatgrid-editor .text-button:hover:not(:disabled){
+  border-color: #0f2442;
+  color: #ffffff;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.2),
+    0 1.5px 0 #040914,
+    0 3px 6px rgba(0, 0, 0, 0.25);
+  transform: translateY(-0.5px);
+}
+
+.tap-tempo-button{
+  border: 1px solid #dc2626 !important;
+  border-top-color: #f87171 !important;
+  border-bottom-color: #7f1d1d !important;
+  color: #ffffff !important;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.3),
+    0 1.5px 0 #7f1d1d,
+    0 3px 6px rgba(0, 0, 0, 0.25) !important;
+  text-shadow: none !important;
+}
+
+.tap-tempo-button span,
+.seconds-input span{
+  color: #ffffff;
+  font-size: 8px;
+}
+
+.bpm-edit-row .tempo-assist > .downbeat-tap-reset{
+  min-width: 0;
+  height: 27px;
+  padding: 3px 6px;
+  color: var(--surface-muted, #526178);
+  font-size: 8px;
+  box-shadow: none;
+}
+
+.bpm-edit-row .tempo-assist > .downbeat-tap-reset:hover:not(:disabled){
+  border-color: #0f2442;
+  color: #ffffff;
+  background: #0f2442;
+}
+
+.capture-beat-button{
+  border: 1px solid #061020 !important;
+  border-top-color: #1f3a63 !important;
+  border-bottom-color: #040914 !important;
+  color: #ffffff !important;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.2),
+    0 1.5px 0 #050d1a,
+    0 2px 4px rgba(0, 0, 0, 0.2) !important;
+  text-shadow: none !important;
+}
+
+.beatgrid-editor-footer{
+  padding: 16px 20px;
+  border-top: 1px solid #282c35;
+  background: #181b22;
+}
+
+/* Le même rubis que `Tap 1`, avec qui il forme un seul geste : on tape, on
+   recale, on enregistre. Il était en bleu nuit, la teinte que le programme
+   emploie partout pour une commande ordinaire — or celle-ci conclut le
+   travail de l'éditeur et mérite de se distinguer. */
+.beatgrid-editor-footer .primary-button{
+  padding: 6px 14px;
+  border: 1px solid #dc2626;
+  border-top-color: #f87171;
+  border-bottom-color: #7f1d1d;
+  border-radius: 5px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.3),
+    0 1.5px 0 #7f1d1d,
+    0 3px 6px rgba(0, 0, 0, 0.25);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.beatgrid-editor-footer .primary-button:disabled{
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.beatgrid-editor-footer .primary-button:hover:not(:disabled){
+  background: linear-gradient(180deg, #1a365d 0%, #0d1e38 100%);
+  transform: translateY(-0.5px);
+}
+
+/* Compact stereo LED meter: floating lamps and overload lamp. */
+.timeline-header{
+  /* Huit et non douze : les quatre blocs demandaient douze pixels de plus que
+     la largeur disponible, et le dernier — BOUNCE, BPM, SAVE, HELP — passait
+     sous la barre, par-dessus la timeline. Douze pixels rendus ici mettent
+     tout sur une seule bande, avec de la marge. */
+  gap: 8px;
+  min-height: 48px;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--surface-edge, #c8cee0);
+  background: var(--console-surface, #dce0e6);
+}
+
+.timeline-header .eyebrow{
+  color: #ea580c;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.timeline-summary{
+  color: var(--surface-ink, #1e3a63);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* Photorealistic Teenage Engineering x Dieter Rams CNC Light Aluminum VU Module */
+.stereo-vu-meter{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  align-self: stretch;
+  min-height: 44px;
+  padding: 4px 10px;
+  flex: 0 0 auto;
+  /* A dark window let into the console, the same kind of recess as the
+     transport rail beside it. Pale lenses on a pale panel had nothing to read
+     against, which is why the bar looked like grey mush whatever the level;
+     a lamp needs darkness behind it before it can look lit. The bright line
+     underneath is the panel edge below the cut-out catching the light. */
+  border: 1px solid #282c35;
+  border-top-color: #383e4a;
+  border-radius: 6px;
+  color: #cfd8e4;
+  background: linear-gradient(180deg, #14171d 0%, #191d25 100%);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(var(--control-glint, 255, 255, 255), 0.05),
+    0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.5);
+}
+
+/* The two LED rows fill the meter's height rather than sitting centred in it, so
+   the bar lines up with the OL box beside it and the lenses read as rectangles
+   instead of small squares. */
+.led-vu-channels{
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-self: stretch;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.led-vu-channel{
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.led-vu-channel-label{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  color: #8b98a9;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.led-vu-track{
+  display: flex;
+  align-items: stretch;
+  gap: 1.5px;
+}
+
+/* Each lens sits in its own milled slot, dark to the bottom of the bore. */
+.led-vu-socket{
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  /* Cinq et demi plutôt que neuf et demi. Le VU-mètre demandait trois cent
+     cinquante-huit pixels pour vingt-quatre diodes par canal, et c'est ce qui
+     poussait le bloc BOUNCE/BPM/SAVE/HELP à la ligne suivante, sous l'en-tête
+     et par-dessus la timeline. Une diode se lit à cette largeur — c'est sa
+     hauteur et son éclat qui portent l'information, pas son épaisseur. */
+  width: 4.5px;
+  /* Height comes from the row, which fills the meter. */
+  padding: 1px;
+  border-radius: 2.5px;
+  background: #0c0e12;
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.9),
+    0 0.5px 0 rgba(var(--control-glint, 255, 255, 255), 0.07);
+}
+
+/* Unlit, a lens is still a piece of moulded acrylic and not a hole: it keeps a
+   faint gradient so the bar reads as a row of lamps that happen to be off. */
+.led-vu-segment{
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #232833 0%, #171b22 100%);
+  /* Le niveau arrive jusqu'à vingt fois par seconde. Animer `box-shadow` sur
+     chaque diode allumée force Chromium à repeindre et à re-layeriser le
+     panneau à chaque étape intermédiaire, parce que cette propriété ne peut
+     pas être composée. La trace du 2026-08-02 en a trouvé 297 occurrences.
+     Une LED de console doit indiquer le niveau présent, pas une valeur vieille
+     de 30 ms : le changement direct garde le même dessin et est plus fidèle. */
+}
+
+/* Three states rather than a gradient: too quiet, where it should sit, and
+   clipping. The colour says which, so reading the meter needs no scale. */
+
+/* Cold blue: the mix is not using the headroom it has. */
+.led-vu-segment--low.is-active{
+  background: linear-gradient(180deg, #7fb6f0 0%, #3d7fd0 55%, #26599b 100%);
+}
+
+/* Amber: the working range, and where the bar spends its time. */
+.led-vu-segment--safe.is-active{
+  background: linear-gradient(180deg, #ffd07a 0%, #f5a524 55%, #d4820a 100%);
+}
+
+/* A single red lens at the very end. Red only ever means distortion here: a
+   meter whose top third is red teaches its user to ignore it. */
+.led-vu-segment--clip.is-active{
+  background: linear-gradient(180deg, #ff8b7d 0%, #e5342a 50%, #b81c14 100%);
+}
+
+/* The overload lamp keeps its own small plate at the end of the window, raised
+   just enough to read as a separate part rather than a wider lens. */
+.vu-overload-container{
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 6px;
+  align-self: stretch;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, #1d222b 0%, #13171f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.07),
+    0 1px 0 rgba(var(--control-glint, 255, 255, 255), 0.04);
+}
+
+.vu-overload-label{
+  color: #8b98a9;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.vu-overload-socket{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  padding: 1px;
+  border-radius: 50%;
+  background: #0a0c10;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0.5px 0 rgba(var(--control-glint, 255, 255, 255), 0.1);
+}
+
+.vu-overload-led{
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2a1616 0%, #16090b 70%, #0c0406 100%);
+  transition:
+    background 40ms ease,
+    box-shadow 40ms ease;
+}
+
+/* Lit like the lamps on the transport keys, so the console has one vocabulary
+   for "this is on" wherever it appears. */
+.vu-overload-led.is-active{
+  background: radial-gradient(circle at 35% 30%, #fffaf7 0%, #ff5a45 45%, #dc2626 100%);
+  box-shadow:
+    0 0 4px #ff6a5a,
+    0 0 9px rgba(255, 90, 70, 0.9),
+    0 0 16px rgba(220, 38, 38, 0.5);
+}
+
+/* ==========================================================================
+   CLIP EQ BUTTON & MODAL DIALOG STYLES
+   ========================================================================== */
+
+.clip-heading-actions{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+/* Sidechain key. Unavailable until the clip covers something, and unmistakably
+   lit once it holds the key, since a keyed clip goes silent where it overlaps
+   and that has to be visible at a glance. */
+.clip-key-btn{
+  display: grid;
+  width: 18px;
+  height: 14px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f172a);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: all 120ms ease;
+}
+
+.clip-key-btn:hover:not(:disabled){
+  border-color: #0f2442;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-hover, #dbe3ee) 100%);
+}
+
+.clip-key-btn:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.clip-key-btn.is-active{
+  border-color: #a16207;
+  border-top-color: #fbbf24;
+  color: #ffffff;
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.4),
+    0 0 6px rgba(245, 158, 11, 0.55);
+}
+
+/* `.transport-glyph` impose sa propre encre — celle de la barre de transport.
+   Ici la plaque passe au blanc quand elle s'allume, et la chaîne doit suivre :
+   sans ça elle restait sombre sur l'ambre. */
+.clip-key-btn .transport-glyph{
+  color: inherit;
+}
+
+.timeline-clip--sidechain-key{
+  border-color: #b45309;
+}
+
+/* Les deux voix d'un morceau, à gauche de la chaîne. Même plaque que `EQ` —
+   c'est la même rangée et la même famille de commandes —, mais allumées en
+   turquoise plutôt qu'en ambre : l'ambre appartient au sidechain, et deux
+   fonctions de la même couleur sur une rangée de vingt pixels ne se
+   distingueraient plus. */
+.clip-stem-btn{
+  height: 14px;
+  padding: 0 4px;
+  border: 1px solid var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f172a);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: all 120ms ease;
+}
+
+.clip-stem-btn:hover:not(:disabled){
+  border-color: #0f2442;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-hover, #dbe3ee) 100%);
+}
+
+.clip-stem-btn:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.clip-stem-btn.is-active{
+  border-color: #0f766e;
+  border-top-color: #5eead4;
+  color: #ffffff;
+  background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.4),
+    0 0 6px rgba(20, 184, 166, 0.5);
+}
+
+.clip-eq-btn-trigger{
+  height: 14px;
+  padding: 0 5px;
+  border: 1px solid var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f172a);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: all 120ms ease;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.clip-eq-btn-trigger:hover{
+  border-color: #0284c7;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, #bae6fd 100%);
+  color: #0369a1;
+  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.25);
+}
+
+.clip-eq-btn-trigger:active{
+  transform: translateY(1px);
+}
+
+/* La cuisson, à côté de l'égalisation : même plaque, même rangée, même famille
+   de commandes. Allumée, elle prend le violet — l'ambre est au sidechain, le
+   turquoise aux voix, le bleu à l'égalisation, et un clip cuit doit se
+   reconnaître d'un coup d'œil sur toute la timeline : c'est le seul état qui
+   change ce qu'on entend sans qu'aucun réglage ne le montre. */
+.clip-bake-btn{
+  height: 14px;
+  padding: 0 5px;
+  border: 1px solid var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f172a);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: all 120ms ease;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.clip-bake-btn:hover:not(:disabled){
+  border-color: #7c3aed;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, #ddd6fe 100%);
+  color: #5b21b6;
+  box-shadow: 0 1px 3px rgba(124, 58, 237, 0.25);
+}
+
+.clip-bake-btn:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.clip-bake-btn:active:not(:disabled){
+  transform: translateY(1px);
+}
+
+/* Un tour de boucle.
+   Sans boucle il n'y en a qu'un, qui occupe toute la boîte et n'a besoin
+   d'aucune position : c'est le cas ordinaire, et il ne coûte rien de plus
+   qu'avant. Avec la boucle, chaque tour reçoit sa place et sa largeur en
+   ligne. */
+.clip-waveform-turn{
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Une répétition porte un fil à sa gauche : c'est la couture, l'endroit exact
+   où le motif recommence. Sans elle, une boucle de huit mesures se lit comme un
+   long clip et on ne sait plus où couper. */
+.clip-waveform-turn--repeat::before{
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: rgba(3, 105, 161, 0.45);
+  pointer-events: none;
+}
+
+/* Bouclable.
+   Bleu à l'allumage, et non rouge : la coupure du clip vient de prendre le
+   rouge trois pixels plus loin dans la même barre, et deux rouges voisins qui
+   veulent dire des choses opposées se confondent. */
+.clip-loop-btn{
+  display: grid;
+  place-items: center;
+  /* La même plaque que la chaîne d'à côté, et pas 15 px comme au premier jet.
+     Le glyphe fait douze pixels dans les deux : trois pixels de marge de part
+     et d'autre chez l'une, un et demi chez l'autre, et le signe le plus à
+     l'étroit se lit comme le plus gras. Ce n'était pas le dessin. */
+  width: 18px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f172a);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: all 120ms ease;
+}
+
+.clip-loop-btn svg{
+  width: 12px;
+  height: 12px;
+}
+
+.clip-loop-btn:hover:not(:disabled){
+  border-color: #0369a1;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, #e0f2fe 100%);
+  color: #075985;
+  box-shadow: 0 1px 3px rgba(3, 105, 161, 0.25);
+}
+
+.clip-loop-btn:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.clip-loop-btn:active:not(:disabled){
+  transform: translateY(1px);
+}
+
+.clip-loop-btn.is-active{
+  border-color: #0369a1;
+  border-top-color: #38bdf8;
+  border-bottom-color: #075985;
+  color: #ffffff;
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.35),
+    0 0 6px rgba(14, 165, 233, 0.5);
+}
+
+/* Couper ce clip-là, et pas la voie.
+   La touche reprend la carrure de BAKE — même hauteur, même graisse — parce
+   qu'elles vivent côte à côte dans une barre de quatorze pixels où la moindre
+   différence de gabarit se voit. Tenue, elle prend le même rouge que le reste
+   du programme donne à ce qui est armé. */
+.clip-mute-btn{
+  width: 15px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f172a);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: all 120ms ease;
+}
+
+.clip-mute-btn:hover:not(:disabled){
+  border-color: #dc2626;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, #fee2e2 100%);
+  color: #991b1b;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.25);
+}
+
+.clip-mute-btn:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.clip-mute-btn:active:not(:disabled){
+  transform: translateY(1px);
+}
+
+.clip-mute-btn.is-active{
+  border-color: #7f1d1d;
+  border-top-color: #ef4444;
+  border-bottom-color: #7f1d1d;
+  color: #ffffff;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.32),
+    0 0 6px rgba(220, 38, 38, 0.5);
+}
+
+.clip-bake-btn.is-active{
+  border-color: #5b21b6;
+  border-top-color: #a78bfa;
+  border-bottom-color: #3b0f72;
+  color: #ffffff;
+  background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.35),
+    0 0 6px rgba(139, 92, 246, 0.5);
+}
+
+/* Cuit, mais le fichier n'est plus là : le clip joue sa source. L'ambre dit
+   « quelque chose ne va pas » sans crier à l'erreur — rien n'est perdu, et
+   l'automation se récupère en décuisant. */
+.clip-bake-btn.is-missing.is-active{
+  border-color: #b45309;
+  border-top-color: #fbbf24;
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  box-shadow: inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.35);
+}
+
+.clip-bake-btn.is-active:hover:not(:disabled){
+  background: linear-gradient(180deg, #9d75f8 0%, #7c3aed 100%);
+  color: #ffffff;
+}
+
+.clip-eq-btn-trigger.is-active{
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  border: 1px solid #0f2442;
+  border-top-color: #234578;
+  border-bottom-color: #081426;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.clip-eq-btn-trigger.is-active:hover{
+  background: linear-gradient(180deg, #1c3963 0%, #0f2442 100%);
+  border-color: #1e457a;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.clip-remove-btn{
+  height: 14px;
+  width: 14px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--surface-shadow, #94a3b8);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f172a);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: all 120ms ease;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.clip-remove-btn:hover:not(:disabled){
+  border-color: #ef4444;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, #fca5a5 100%);
+  color: #dc2626;
+  box-shadow: 0 1px 3px rgba(239, 68, 68, 0.25);
+}
+
+.clip-remove-btn:active:not(:disabled){
+  transform: translateY(1px);
+}
+
+/* Modal Backdrop & Dialog */
+
+.clip-eq-modal-backdrop{
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Un voile plus dense, et pas de flou.
+     Le `backdrop-filter` d'ici était le seul de la feuille posé sur du contenu
+     **en mouvement** : les deux autres surfaces floutuées — l'éditeur de grille
+     et l'aide — se consultent à l'arrêt, alors que l'EQ reste ouvert pendant
+     que la timeline défile. Le compositeur devait donc relire le fond à chaque
+     image, et sur certains pilotes il présentait une trame où la couche
+     n'était pas prête : la fenêtre clignotait, en rendu matériel seulement.
+     Le voile passe de 0,65 à 0,78 pour tenir seul la séparation que le flou
+     aidait à donner. */
+  background: rgba(15, 23, 42, 0.78);
+  animation: clipEqFadeIn 150ms ease-out;
+}
+
+@keyframes clipEqFadeIn{
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.clip-eq-modal-dialog{
+  width: 660px;
+  max-width: 95vw;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #f1f5f9) 100%);
+  border: 1px solid var(--surface-edge, #cbd5e1);
+  border-radius: 8px;
+  box-shadow:
+    0 20px 35px -10px rgba(15, 23, 42, 0.35),
+    0 0 0 1px rgba(var(--control-glint, 255, 255, 255), 0.8) inset;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--surface-ink, #0f172a);
+  animation: clipEqSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes clipEqSlideUp{
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Header */
+
+.clip-eq-modal-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--surface-edge, #e2e8f0);
+  padding-bottom: 10px;
+}
+
+.clip-eq-title-group{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clip-eq-badge{
+  background: #0f172a;
+  color: #38bdf8;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+.clip-eq-filename{
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--surface-ink, #1e293b);
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clip-eq-close-btn{
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid var(--surface-edge, #cbd5e1);
+  background: var(--control-top, #ffffff);
+  color: var(--surface-muted, #64748b);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 120ms ease;
+}
+
+.clip-eq-close-btn:hover{
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+/* LCD Graph Area */
+
+.clip-eq-graph-container{
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.clip-eq-svg{
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* Controls Section */
+
+.clip-eq-controls-row{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.clip-eq-param-card{
+  background: var(--control-top, #ffffff);
+  border: 1px solid var(--surface-edge, #cbd5e1);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 150ms ease;
+}
+
+.clip-eq-param-card--hpf{
+  border-left: 4px solid #0284c7;
+}
+
+.clip-eq-param-card--peak{
+  border-left: 4px solid #f59e0b;
+}
+
+/* La seconde cloche, en violet.
+   Deux poignées de la même couleur à quelques centaines de hertz l'une de
+   l'autre ne se distinguent plus une fois qu'on les a déplacées — et la
+   couleur de la carte doit dire laquelle des deux on règle. */
+.clip-eq-param-card--peak2{
+  border-left: 4px solid #a855f7;
+}
+
+.clip-eq-param-card--lpf{
+  border-left: 4px solid #ef4444;
+}
+
+.clip-eq-param-card--disabled{
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.clip-eq-param-label{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--surface-ink, #334155);
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.clip-eq-indicator{
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.clip-eq-indicator--hpf{ background: #0284c7; }
+.clip-eq-indicator--peak{ background: #f59e0b; }
+.clip-eq-indicator--peak2{ background: #a855f7; }
+.clip-eq-indicator--lpf{ background: #ef4444; }
+
+.clip-eq-field-row{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clip-eq-field-title{
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--surface-muted, #64748b);
+  width: 85px;
+  flex-shrink: 0;
+}
+
+.clip-eq-range{
+  flex: 1;
+  height: 6px;
+  appearance: none;
+  background: var(--control-bottom, #e2e8f0);
+  border-radius: 3px;
+  outline: none;
+}
+
+.clip-eq-range::-webkit-slider-thumb{
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--control-top, #ffffff);
+  border: 2px solid #0284c7;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.clip-eq-range--peak::-webkit-slider-thumb{
+  border-color: #f59e0b;
+}
+
+.clip-eq-range--peak2::-webkit-slider-thumb{
+  border-color: #a855f7;
+}
+
+.clip-eq-range--lpf::-webkit-slider-thumb{
+  border-color: #ef4444;
+}
+
+.clip-eq-value-display{
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--control-top, #f8fafc);
+  border: 1px solid var(--surface-edge, #cbd5e1);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.clip-eq-num-input,
+/* Rien ne disait que cette valeur s'écrit : elle n'était qu'un affichage. Le
+   creux n'apparaît qu'au survol et à la saisie — au repos la case reste une
+   lecture, comme les autres valeurs de la fenêtre. */
+.clip-eq-gain-input{
+  border-radius: 3px;
+  cursor: text;
+  transition: background 90ms ease, box-shadow 90ms ease;
+}
+
+.clip-eq-gain-input:hover:not(:disabled){
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.clip-eq-gain-input:focus{
+  background: var(--control-top, #ffffff);
+  box-shadow: inset 0 0 0 1px #0284c7;
+}
+
+.clip-eq-gain-input:disabled{
+  cursor: default;
+}
+
+.clip-eq-gain-text{
+  width: 54px;
+  border: none;
+  background: transparent;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--surface-ink, #0f172a);
+  text-align: right;
+  outline: none;
+}
+
+.clip-eq-unit{
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--surface-muted, #64748b);
+}
+
+/* Footer Actions */
+
+.clip-eq-footer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--surface-edge, #e2e8f0);
+  padding-top: 10px;
+}
+
+.clip-eq-presets{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clip-eq-toggle-btn{
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--surface-edge, #cbd5e1);
+  background: var(--control-top, #f8fafc);
+  color: var(--surface-muted, #64748b);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.clip-eq-toggle-btn--active{
+  background: #0f172a;
+  color: #38bdf8;
+  border-color: #0f172a;
+}
+
+.clip-eq-preset-btn{
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--surface-edge, #cbd5e1);
+  background: var(--control-top, #ffffff);
+  color: var(--surface-muted, #475569);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clip-eq-preset-btn:hover{
+  background: var(--control-bottom, #f1f5f9);
+  color: var(--surface-ink, #0f172a);
+}
+
+.clip-eq-actions{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clip-eq-btn{
+  padding: 6px 14px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.clip-eq-btn--save{
+  border: 1px solid #0284c7;
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.3);
+}
+
+.clip-eq-btn--save:hover{
+  background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+}
+
+.undo-redo-btn{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 21px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #a0acbe);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  color: var(--surface-ink, #0f2442);
+  cursor: pointer;
+  transition: all 120ms ease;
+  user-select: none;
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.undo-redo-btn svg{
+  display: block;
+  margin: auto;
+}
+
+.undo-redo-btn .transport-glyph{ width: 13px; height: 13px; }
+
+.undo-redo-btn:hover:not(:disabled){
+  border-color: #0f2442;
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-hover, #dbe3ee) 100%);
+  color: var(--surface-ink, #0f2442);
+}
+
+.undo-redo-btn:active:not(:disabled){
+  transform: translateY(1px);
+  background: var(--control-hover, #dbe3ee);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.undo-redo-btn:disabled{
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.timeline-clip--located{
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
+}
+
+.timeline-search{
+  position: fixed;
+  z-index: 1400;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  padding: 14px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-radius: 8px;
+  color: var(--surface-ink, #0f2442);
+  background: var(--control-bottom, #edf1f7);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  overflow: auto;
+}
+
+.timeline-search-heading{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.timeline-search-heading label{ font-weight: 700; }
+.timeline-search-heading button{ padding: 2px 6px; border: 0; color: inherit; background: transparent; cursor: pointer; font-size: 20px; }
+.timeline-search input{ width: 100%; padding: 9px; border: 1px solid var(--surface-edge, #b8c4d4); border-radius: 4px; color: inherit; background: var(--control-top, #ffffff); }
+.timeline-search-count,
+.timeline-search-hint{ margin: 9px 0; font-size: 11px; opacity: 0.8; }
+.timeline-search-results{ max-height: min(360px, 45vh); overflow-y: auto; overscroll-behavior: contain; }
+.timeline-search-results button{ display: block; width: 100%; padding: 10px 8px; border: 1px solid transparent; border-radius: 4px; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.timeline-search-results button:hover,
+.timeline-search-results button[aria-selected="true"]{ border-color: var(--surface-edge, #b8c4d4); background: var(--control-hover, #dbe3ee); }
+.timeline-search-results strong{ display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.timeline-search-results span{ display: block; margin-top: 4px; font-size: 10px; opacity: 0.8; }
+.timeline-search-empty{ padding: 10px 0; line-height: 1.5; }
+
+/* Photorealistic Teenage Engineering Help Modal Dialog */
+.help-modal-overlay{
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 16, 0.78);
+  backdrop-filter: blur(8px);
+  animation: helpModalFadeIn 150ms ease-out;
+}
+
+@keyframes helpModalFadeIn{
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+  }
+}
+
+.help-modal-content{
+  position: relative;
+  width: 90%;
+  /* Quarante entrées dans une colonne de 640 px faisaient un rouleau qu'il
+     fallait parcourir en entier pour trouver une touche. */
+  max-width: 840px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: #181b22;
+  border: 1px solid #2d3340;
+  border-top-color: #454d60;
+  border-radius: 12px;
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.1);
+  overflow: hidden;
+  animation: helpModalSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes helpModalSlideUp{
+  from {
+    transform: translateY(12px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.help-modal-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(180deg, #20242e 0%, #171a22 100%);
+  border-bottom: 1px solid #282d38;
+}
+
+.help-modal-title-group{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.help-modal-badge{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #38bdf8;
+}
+
+.help-modal-badge-dot{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 6px #38bdf8;
+}
+
+.help-modal-header h2{
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.help-modal-close-btn{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #363c4a;
+  background: linear-gradient(180deg, #2a2f3b 0%, #1e222b 100%);
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.help-modal-close-btn:hover{
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  border-color: var(--surface-highlight, #ffffff);
+  color: var(--surface-ink, #0f2442);
+}
+
+.help-modal-body{
+  padding: 20px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* Le bouton qui mène aux licences : présent, mais pas en concurrence avec
+   « CLOSE GUIDE ». Il est à l'autre bout de la barre, en retrait. */
+/* Les deux commandes secondaires du pied de page, groupées à gauche pour ne
+   pas concurrencer « CLOSE GUIDE » qui ferme la fenêtre. */
+.help-footer-secondary{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help-about-btn{
+  padding: 7px 14px;
+  border: 1px solid #3c4352;
+  border-radius: 5px;
+  background: transparent;
+  color: #a2abbc;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.help-about-btn:hover{
+  border-color: #5b6478;
+  color: #f5f2eb;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Même gabarit que `ABOUT` — hauteur, corps, interlettrage —, mais en rouge :
+   il partage sa place, pas sa nature. La bordure suffit à le distinguer au
+   repos; le fond ne s'allume qu'au survol, une fois l'intention manifeste. */
+.help-danger-btn{
+  padding: 7px 14px;
+  border: 1px solid #5a3030;
+  border-radius: 5px;
+  background: transparent;
+  color: #d98a8a;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.help-danger-btn:hover:not(:disabled){
+  border-color: #a04a4a;
+  color: #ffcccc;
+  background: linear-gradient(180deg, #3a2222 0%, #221212 100%);
+}
+
+/* Le second cran : il emporte aussi la bibliothèque, donc il se montre plus
+   franchement. Un rouge plein plutôt qu'une bordure — deux boutons rouges côte
+   à côte doivent se distinguer d'un coup d'œil, sans quoi le plus grave se
+   presse à la place de l'autre. */
+.help-danger-btn--severe{
+  border-color: #7a2f2f;
+  background: linear-gradient(180deg, #3a1c1c 0%, #241010 100%);
+  color: #ffb3b3;
+}
+
+.help-danger-btn--severe:hover:not(:disabled){
+  border-color: #c05252;
+  background: linear-gradient(180deg, #5c2626 0%, #3a1616 100%);
+  color: #ffffff;
+}
+
+.help-danger-btn:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.about-modal-content{
+  max-width: 620px;
+}
+
+.about-modal-body{
+  gap: 22px;
+}
+
+.about-block h3{
+  margin: 0 0 8px;
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.about-block p{
+  margin: 0 0 8px;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Le numéro de version, à côté du nom et non sur sa propre ligne : il
+   qualifie le titre, il ne s'annonce pas. */
+.about-version{
+  margin-left: 10px;
+  color: #8b98a9;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.about-author{
+  color: #f5f2eb !important;
+  font-weight: 700;
+}
+
+.about-contact{
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  color: #a2abbc !important;
+  font-size: 11px !important;
+}
+
+.about-fineprint{
+  color: #7b869a !important;
+  font-size: 11px !important;
+}
+
+.about-credits{
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Trois colonnes : ce que c'est, ce que ça fait, sous quelles conditions. La
+   dernière est alignée à droite pour qu'on puisse la balayer seule — c'est la
+   seule qui engage juridiquement. */
+.about-credits li{
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.about-credits li:nth-child(odd){
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.about-credit-name{
+  color: #f5f2eb;
+  font-weight: 700;
+}
+
+.about-credit-role{
+  color: #a2abbc;
+}
+
+.about-credit-licence{
+  color: #7b869a;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  white-space: nowrap;
+}
+
+/* Une famille de gestes : clavier, souris, boutons. Le titre porte la
+   distinction, la ligne dessous porte la règle qui la gouverne. */
+.help-surface{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.help-surface-head{
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #2d3340;
+}
+
+.help-surface-head h3{
+  margin: 0;
+  color: #f5f2eb;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.help-surface-head p{
+  margin: 0;
+  color: var(--surface-muted, #64748b);
+  font-size: 11px;
+}
+
+.help-group{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.help-group-title{
+  margin: 0 0 4px;
+  color: #7b869a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.help-shortcut-list{
+  display: flex;
+  flex-direction: column;
+}
+
+/* Deux colonnes, la première de largeur fixe.
+   Chaque rangée portait autrefois sa propre boîte, sa touche à gauche et son
+   texte poussé à droite : quarante boîtes empilées, et pas deux descriptions
+   qui commençaient au même endroit. L'œil ne pouvait pas balayer la colonne.
+   La grille aligne tout, et les rangées se contentent d'un filet. */
+.help-shortcut-row{
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+
+.help-shortcut-row:nth-child(odd){
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.help-keys-group{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.help-key-plus{
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--surface-muted, #64748b);
+}
+
+.help-keycap{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #94a3b8);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #e2e8f0) 100%);
+  color: var(--surface-ink, #0f2442);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  user-select: none;
+}
+
+/* Une plaque qui porte un dessin plutôt qu'un mot. Le rembourrage horizontal
+   de 7 px est calculé pour des lettres; sur une marque carrée il décentre.
+   L'encre est reprise à la plaque, sinon le glyphe garde celle de la barre de
+   transport. */
+.help-keycap--glyph{
+  padding: 0;
+}
+
+.help-keycap--glyph .transport-glyph{
+  color: inherit;
+}
+
+.help-keycap-sm{
+  min-width: 18px;
+  height: 16px;
+  font-size: 9px;
+  padding: 0 4px;
+}
+
+.help-shortcut-desc{
+  font-size: 12px;
+  font-weight: 500;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.help-modal-footer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: #13151b;
+  border-top: 1px solid #232732;
+}
+
+.help-modal-tip{
+  font-size: 11px;
+  color: var(--surface-muted, #64748b);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.help-modal-done-btn{
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: 1px solid #0284c7;
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 120ms ease;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+}
+
+.help-modal-done-btn:hover{
+  background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+  border-color: #38bdf8;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.5);
+}
+
+/* Photorealistic Teenage Engineering Horizontal Timeline Scrollbar */
+.timeline-horizontal-scrollbar{
+  flex: 0 0 auto;
+  width: 100%;
+  height: 24px;
+  padding: 4px 12px;
+  background: #13161c;
+  border-top: 1px solid #232733;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  user-select: none;
+  cursor: pointer;
+  z-index: 20;
+}
+
+.timeline-scrollbar-track{
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 6px;
+  background: #0b0d12;
+  border: 1px solid #1c202a;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+
+.timeline-scrollbar-thumb{
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 36px;
+  border-radius: 4px;
+  border: 1px solid var(--surface-edge, #b8c4d4);
+  border-top-color: var(--surface-highlight, #ffffff);
+  border-bottom-color: var(--surface-shadow, #94a3b8);
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-bottom, #edf1f7) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+
+.timeline-scrollbar-thumb:hover{
+  background: linear-gradient(180deg, var(--control-top, #ffffff) 0%, var(--control-hover, #dbe3ee) 100%);
+  border-color: #0f2442;
+}
+
+.timeline-scrollbar-thumb:active{
+  cursor: grabbing;
+  background: linear-gradient(180deg, #152c4e 0%, #0a192f 100%);
+  border-color: #0f2442;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.scrollbar-thumb-ridges{
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  pointer-events: none;
+}
+
+.scrollbar-thumb-ridges span{
+  width: 1.5px;
+  height: 8px;
+  border-radius: 1px;
+  background: #94a3b8;
+}
+
+.timeline-scrollbar-thumb:active .scrollbar-thumb-ridges span{
+  background: #38bdf8;
+}
+
+/* ── Le panneau des effets joués ─────────────────────────────────────────────
+   Posé **sur** la timeline, jamais à sa place. Le geste consiste à jouer un
+   effet en regardant la piste défiler : tout ce que ce panneau cache est du
+   travail qu'on ne voit pas. Il a donc perdu son fond sombre, son titre, ses
+   noms d'effets et son paragraphe d'aide — il ne reste que des touches.
+
+   Elles reprennent le dessin de celles du transport principal, en carré : même
+   dégradé, mêmes ombres empilées, même enfoncement. On y fait le même geste. */
+/* La colonne de droite porte la bibliothèque **et** le panneau des effets. */
+.library-column{
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* La baie des effets joués, posée dans la console.
+
+   Elle a d'abord été un panneau flottant que `MIX FX` ouvrait par dessus la
+   bibliothèque. Deux touches le commandaient — `MIX FX` et `AUTO` — et la
+   barre du haut portait par ailleurs 201 px morts entre le VU-mètre et
+   `BOUNCE MIX`. Les 138 px des deux touches et ces 201 px font 339, assez pour
+   la grille entière : le panneau est dissous, et il n'y a plus rien à ouvrir
+   ni à refermer.
+
+   La hauteur est ce qui limite, pas la largeur. Quatre pistes dans les 104 px de
+   la plaque font des pastilles de 22 px, donc couchées et non carrées, avec la
+   seule marque et rien d'écrit. Grandir demanderait de prendre à la timeline,
+   qui est précisément ce qu'on regarde en jouant. */
+.analog-fx-bay{
+  flex: 1;
+  min-width: 0;
+  height: 104px;
+  padding: 4px 6px;
+}
+
+.analog-fx-grid{
+  display: grid;
+  grid-template-rows: repeat(var(--timeline-lane-count), minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+}
+
+/* La lettre de la voie tient la première colonne, à la même place sur les
+   trois rangées : c'est elle qui dit sur quelle piste on va jouer. */
+.analog-fx-row{
+  display: grid;
+  grid-template-columns: 12px repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 0;
+}
+
+.analog-fx-lane{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6d7b90;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.analog-fx-pad{
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--surface-ink, #2b3a4d);
+  background: linear-gradient(180deg, var(--control-top, #fdfefe) 0%, var(--control-top, #f4f6f9) 42%, var(--control-bottom, #e7ebf1) 88%, var(--control-bottom, #dde3ea) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight, #ffffff),
+    inset -1px 0 0 rgba(0, 0, 0, 0.05),
+    0 0 0 1px #aab5c4,
+    0 1px 0 #97a3b3,
+    0 2px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  /* On tient un bouton : ni sélection de texte, ni défilement au doigt. */
+  user-select: none;
+  touch-action: none;
+}
+
+.analog-fx-pad svg{
+  width: 12px;
+  height: 12px;
+}
+
+/* Tenue, la pastille prend **la couleur de son effet** — celle qu'il portera
+   sur la timeline. C'est ce qui relie le geste à sa trace : on appuie sur du
+   mauve, et c'est du mauve qui s'inscrit. Sans transition : un effet joué
+   répond à l'instant où le doigt tombe. */
+.analog-fx-pad.is-held{
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.3),
+    0 0 0 1px var(--pad-edge),
+    0 0 10px var(--pad-glow);
+  background: linear-gradient(180deg, var(--pad-top) 0%, var(--pad-mid) 60%, var(--pad-low) 100%);
+  transform: translateY(1px);
+}
+
+.analog-fx-pad:not([aria-disabled="true"]):hover{
+  color: var(--pad-ink, #0e78dc);
+}
+
+.analog-fx-pad[aria-disabled="true"]{
+  opacity: 0.4;
+  cursor: default;
+}
+
+.analog-fx-pad--reverb{
+  --pad-top: #9b7ee8;
+  --pad-mid: #7c5cd6;
+  --pad-low: #6547b8;
+  --pad-edge: #5a3ea6;
+  --pad-glow: rgba(124, 92, 214, 0.5);
+  --pad-ink: #6547b8;
+}
+
+.analog-fx-pad--flanger{
+  --pad-top: #4cc79a;
+  --pad-mid: #2fa87a;
+  --pad-low: #248c65;
+  --pad-edge: #1f7a58;
+  --pad-glow: rgba(47, 168, 122, 0.5);
+  --pad-ink: #1f7a58;
+}
+
+.analog-fx-pad--bitcrush{
+  --pad-top: #e26bb0;
+  --pad-mid: #cf4593;
+  --pad-low: #b2377c;
+  --pad-edge: #962e68;
+  --pad-glow: rgba(207, 69, 147, 0.5);
+  --pad-ink: #962e68;
+}
+
+.analog-fx-pad--delay{
+  --pad-top: #f08a52;
+  --pad-mid: #e2622b;
+  --pad-low: #c14f1f;
+  --pad-edge: #a34319;
+  --pad-glow: rgba(226, 98, 43, 0.5);
+  --pad-ink: #a34319;
+}
+
+/* La gomme : rouge une fois tenue seulement. La couleur de destruction ne se
+   réclame pas au repos. */
+.analog-fx-eraser{
+  --pad-top: #ef5350;
+  --pad-mid: #c62828;
+  --pad-low: #a01f1f;
+  --pad-edge: #8e1a1a;
+  --pad-glow: rgba(198, 40, 40, 0.5);
+  --pad-ink: #b91c1c;
+}
+
+/* Les passes d'effet, sur la voie qui les portent.
+   Les couleurs vivent dans `src/lib/mixEffects.ts` avec le reste de ce que les
+   effets partagent, et non ici : le dégradé de chaque région les reçoit en
+   attribut, et une couleur écrite à deux endroits finirait par diverger. */
+.reverb-regions{
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Le champ de l'éditeur de grille n'a plus de flèches.
+
+   Celui du clic droit non plus, mais là il n'y a rien à masquer : c'est un
+   champ de texte, donc les flèches n'existent pas.
+
+   Un pas valait un millième de temps — le `step` du champ — donc il fallait
+   mille pressions pour un seul BPM, et personne n'a jamais réglé un tempo
+   ainsi. Elles ne servaient qu'à être cliquées par accident, et l'une d'elles
+   vidait la timeline.
+
+   Le clavier est bloqué dans les deux composants pour la même raison : garder
+   l'incrément en cachette ferait deux comportements pour un seul contrôle. */
+#source-bpm::-webkit-inner-spin-button,
+#source-bpm::-webkit-outer-spin-button{
+  appearance: none;
+  margin: 0;
+}
+
+#source-bpm{
+  appearance: textfield;
+}
+
+/* La loupe, en bout de la rangée de tri.
+
+   Elle hérite de `.library-sort button` — même plaque, même relief — parce
+   qu'elle appartient à la même question : comment on retrouve un morceau dans
+   la liste. Seule la largeur diffère, un dessin n'ayant pas besoin des huit
+   pixels de marge que réclame un mot. */
+.library-search-btn{
+  width: 24px;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.library-search-btn .transport-glyph{
+  width: 11px;
+  height: 11px;
+  color: inherit;
+}
+
+/* La boîte de filtre, sous la rangée. Elle n'apparaît que tenue ouverte, et
+   son bord bleu la rattache à la loupe allumée plutôt qu'au reste du panneau. */
+.library-search{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 3px 4px;
+  border: 1px solid #232733;
+  border-left: 2px solid #0284c7;
+  border-radius: 5px;
+  background: #0d0f13;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.library-search input{
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  outline: none;
+}
+
+.library-search input::placeholder{
+  color: #55607a;
+}
+
+.library-search-clear{
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #8b98ad;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.library-search-clear:hover{
+  background: #232733;
+  color: #f1f5f9;
+}
+
+/* Le troisième état de la chaîne : ce clip plonge sous la clé.
+
+   Vert, parce que l'ambre est déjà la source et que les deux se lisent côte à
+   côte sur la même barre — un receveur et une clé doivent se distinguer d'un
+   coup d'œil, sinon le cycle à trois états devient un jeu de devinettes. */
+.clip-key-btn.is-ducked{
+  border-color: #047857;
+  border-top-color: #34d399;
+  border-bottom-color: #065f46;
+  color: #ffffff;
+  background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--control-glint, 255, 255, 255), 0.35),
+    0 0 6px rgba(16, 185, 129, 0.5);
+}
+
+/* Et sur le clip lui-même, un liseré discret : la barre de titre disparaît
+   quand le clip est étroit, et c'est justement là qu'on cherche à savoir qui
+   pompe. */
+.timeline-clip--sidechain-ducked{
+  box-shadow: inset 3px 0 0 rgba(16, 185, 129, 0.75);
+}
