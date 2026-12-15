@@ -23,8 +23,17 @@ jobs:
         env:
           TAURI_CONFIG: '{"bundle":{"resources":["resources/models/*.onnx"]}}'
       - run: pnpm tauri build --no-bundle --config src-tauri/tauri.diagnostic.conf.json
+      - name: Stage diagnostic portable folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force portable/resources/models | Out-Null
+          Copy-Item src-tauri/target/release/mixcanvas.exe portable/
+          foreach ($model in @('mel_spectrogram.onnx','beat_this_small.onnx')) {
+            Copy-Item "src-tauri/resources/models/$model" portable/resources/models/ -ErrorAction Stop
+            if ((Get-Item "portable/resources/models/$model").Length -lt 1024) { throw "Invalid model: $model" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-diagnostic
-          path: src-tauri/target/release/mixcanvas.exe
+          path: portable/
           if-no-files-found: error
